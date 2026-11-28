@@ -21,6 +21,26 @@ const papers=[
   },
   {
     "year": 2026,
+    "title": "Learning Agent-Centric Vision-Language-Action World Models for Autonomous Driving",
+    "authors": "G Wang, P Tang, X Ren, C Ma",
+    "venue": "NeurIPS 2026",
+    "paper": "https://arxiv.org/abs/2611.22880",
+    "key": "agentworld",
+    "method": "AgentWorld",
+    "insight": "Grounding traffic participants in discrete agent tokens creates a compact world state that captures their geometry, motion, and interactions. The same tokens support language reasoning and trajectory planning.",
+    "project": "https://agentworld-ad.github.io/",
+    "keywords": [
+      "Agent-centric world models",
+      "Grounded agent tokens",
+      "Reasoning and planning"
+    ],
+    "category": "Multimodal Large Language Models & World Model",
+    "image": "https://agentworld-ad.github.io/static/images/method.webp",
+    "video": "https://agentworld-ad.github.io/static/videos/decision.mp4",
+    "poster": "https://agentworld-ad.github.io/static/images/decision-poster.jpg"
+  },
+  {
+    "year": 2026,
     "title": "Learning Vision-Language-Action World Models for Autonomous Driving",
     "authors": "G Wang, P Tang, X Ren, G Zhao, B Feng, C Ma",
     "venue": "CVPR 2026 Findings",
@@ -261,7 +281,7 @@ const fullNames={"X Ren":"Xiangxuan Ren","Z Wang":"Zhongdao Wang","P Tang":"Pin 
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function externalLink(url,label){return '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener">'+label+'</a>';}
 // Reserve each image's natural aspect ratio before its lazy download finishes.
-const figureSizes={"assets/publications/sparseocc.webp":[1200,418],"assets/publications/litefusion.webp":[1200,565],"assets/publications/untrack-modalities.webp":[535,443],"assets/publications/vlaworld.webp":[1200,579],"assets/publications/untrack.webp":[1160,289],"assets/publications/occtrans.webp":[1200,581],"assets/publications/focusgs.webp":[1200,595],"assets/publications/pixelpilot.webp":[1200,378],"assets/publications/getok.webp":[1200,377],"assets/publications/veon.webp":[1200,521],"assets/publications/occgen.webp":[1200,409],"assets/publications/untrack-transfer.webp":[897,569],"assets/publications/cudam.webp":[1200,647],"assets/publications/bikt.webp":[2412,924],"assets/publications/sparseoccpp.webp":[1200,470]};
+const figureSizes={"https://agentworld-ad.github.io/static/images/method.webp":[1767,684],"assets/publications/sparseocc.webp":[1200,418],"assets/publications/litefusion.webp":[1200,565],"assets/publications/untrack-modalities.webp":[535,443],"assets/publications/vlaworld.webp":[1200,579],"assets/publications/untrack.webp":[1160,289],"assets/publications/occtrans.webp":[1200,581],"assets/publications/focusgs.webp":[1200,595],"assets/publications/pixelpilot.webp":[1200,378],"assets/publications/getok.webp":[1200,377],"assets/publications/veon.webp":[1200,521],"assets/publications/occgen.webp":[1200,409],"assets/publications/untrack-transfer.webp":[897,569],"assets/publications/cudam.webp":[1200,647],"assets/publications/bikt.webp":[2412,924],"assets/publications/sparseoccpp.webp":[1200,470]};
 const root=document.getElementById('publication-list');
 const categories=['Multimodal Large Language Models & World Model','3D Perception & Autonomous Driving','Visual Learning & Scene Understanding'];
 for(const category of categories){
@@ -275,7 +295,7 @@ for(const category of categories){
   }).join(', ');
   const contributionNote=paper.equalContributors?.length?' <span class="equal-contribution">· * Equal contribution</span>':'';
   const image=paper.image||'assets/publications/'+paper.key+(paper.key==='dualattention'?'.svg':'.webp');
-  const preview=src=>src.endsWith('.svg')?src:'assets/optimized/'+src.split('/').pop().replace(/\.(png|jpg)$/,'.webp');
+  const preview=src=>/^https?:\/\//.test(src)||src.endsWith('.svg')?src:'assets/optimized/'+src.split('/').pop().replace(/\.(png|jpg)$/,'.webp');
   const url=paper.paper||paper.project;
   const [imageWidth,imageHeight]=figureSizes[image]||[560,250];
   const still='<a class="paper-figure" href="'+image+'" target="_blank" rel="noopener" aria-label="View '+escapeHtml(paper.method)+' figure"><img src="'+preview(image)+'" alt="'+escapeHtml(paper.method)+(paper.key==='dualattention'?' conceptual method diagram':' method overview')+'" width="'+imageWidth+'" height="'+imageHeight+'" loading="lazy" decoding="async"></a>';
@@ -309,3 +329,4 @@ document.addEventListener('visibilitychange',()=>{
   else if(video.dataset.visible==='true'&&!reduceVideoMotion.matches&&!video.dataset.userPaused){video.play().catch(()=>{});}
  });
 });
+
