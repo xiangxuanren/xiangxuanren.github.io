@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fbfaf7" />
+    <title>The Republic of Elsewhere · Xiangxuan Ren</title>
+    <link rel="stylesheet" href="./src/world.css" />
+    <link rel="stylesheet" href="../whale-passage.css" />
+    <script>
+      try {
+        const stamp = Number(sessionStorage.getItem("elsewhere-crossing"));
+        sessionStorage.removeItem("elsewhere-crossing");
+        if (stamp && Date.now() - stamp < 8000)
+          document.documentElement.classList.add("whale-arrival");
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <aside id="register" aria-label="Town register">
+      <a class="brand" href="../index.html">Xiangxuan Ren</a>
+      <h1>The Republic of <i>Elsewhere</i></h1>
+      <div class="ruled">
+        <h2>Town register</h2>
+        <span>17</span>
+      </div>
+      <div id="entries"></div>
+      <div class="welcome">
+        <time datetime="2026-11-30">30 Nov</time
+        ><span>Welcome, Porch. Even the spare room walks.</span>
+      </div>
+      <button id="dreamBtn">The common garden</button>
+    </aside>
+    <main id="world" aria-label="Moving Day in Elsewhere">
+      <div id="scenery"></div>
+      <canvas id="life" aria-hidden="true"></canvas>
+      <div id="cast"></div>
+      <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
+      <div id="addresses">
+        <button id="addressBtn" aria-haspopup="dialog">
+          Choose an address
+        </button>
+      </div>
+      <div id="tools">
+        <button id="motion" aria-label="Pause animation">Ⅱ</button>
+      </div>
+      <div class="notice">
+        <div class="festival-line">
+          <strong>Moving Day</strong><span id="news"></span>
+        </div>
+        <button id="replay" aria-label="Replay Moving Day">↺</button>
+      </div>
+    </main>
+    <dialog id="address" aria-labelledby="addressTitle">
+      <button class="close" aria-label="Close">×</button>
+      <div class="panel">
+        <small>Moving Day</small>
+        <h2 id="addressTitle">Where shall we live?</h2>
+        <p>Choose a wish. Isle will find its cloud.</p>
+        <div id="tickets"></div>
+      </div>
+    </dialog>
+    <dialog id="profile" aria-labelledby="name">
+      <button class="close" aria-label="Close">×</button>
+      <div class="profile">
+        <div class="portrait" id="portrait">
+          <img id="figure" alt="" /><i id="letter" aria-hidden="true">▤</i>
+        </div>
+        <div class="copy">
+          <small id="origin"></small>
+          <h2 id="name"></h2>
+          <p class="voice" id="voice"></p>
+          <blockquote id="quote"></blockquote>
+
+          <div class="buttons">
+            <button id="offer" class="primary">Open paper</button
+            ><button id="borrow">Try the idea</button>
+          </div>
+        </div>
+      </div>
+      <section hidden class="sheet" id="paper">
+        <small id="method"></small>
+        <h3 id="paperTitle"></h3>
+        <p id="detail"></p>
+        <p id="authors"></p>
+        <p id="venue"></p>
+        <div class="links" id="sources"></div>
+      </section>
+      <section hidden class="sheet" id="reading">
+        <small>The same two flowers</small>
+        <h3 id="question"></h3>
+        <canvas id="still"></canvas
+        ><label
+          >First look<input
+            id="lens"
+            type="range"
+            min="0"
+            max="100"
+            value="70" /><span id="look"></span
+        ></label>
+        <p id="note"></p>
+      </section>
+      <div class="foot">
+        <button id="mission"></button><button id="next"></button>
+      </div>
+      <p class="result" id="result" hidden></p>
+    </dialog>
+    <dialog id="dream" aria-labelledby="dreamTitle">
+      <button class="close" aria-label="Close">×</button>
+      <div class="panel">
+        <small>A shared wish</small>
+        <h2 id="dreamTitle">A garden that can fly</h2>
+        <canvas
+          id="garden"
+          aria-label="The garden built by the residents"
+        ></canvas>
+        <p id="dreamText"></p>
+        <button id="helpNext" class="primary">Visit a dreamwright</button>
+      </div>
+    </dialog>
+    <div id="live" role="status" class="sr"></div>
+    <script src="./src/residents.js"></script>
+    <script src="./src/sketchbook.js"></script>
+    <script src="./src/puppets.js"></script>
+    <script src="./src/stage.js"></script>
+    <script src="./src/air-and-water.js"></script>
+    <script src="./src/moving-day.js"></script>
+    <script src="./src/ui.js"></script>
+  </body>
+</html>

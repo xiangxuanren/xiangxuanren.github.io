@@ -1,0 +1,93 @@
+.whale-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  max-width: 100%;
+}
+.whale-passage {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 48px;
+  height: 44px;
+  flex: none;
+  margin: -8px 0 -8px 3px;
+  border-radius: 50%;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.whale-passage img {
+  width: 52px;
+  height: 40px;
+  max-width: none;
+  object-fit: contain;
+  transform: translateX(-22px) translateY(5px) rotate(-5deg);
+  transform-origin: 83% 32%;
+  clip-path: polygon(65% 0,100% 0,100% 33%,84% 48%,69% 26%);
+  transition: transform .52s cubic-bezier(.23,.76,.2,1), clip-path .46s ease;
+  animation: whale-salute 1.1s .7s 1 both;
+}
+@keyframes whale-salute {
+  0%,100% { rotate: 0deg }
+  45% { rotate: -12deg }
+  72% { rotate: 5deg }
+}
+.whale-passage:is(:hover,:focus-visible) img {
+  transform: translateX(2px) translateY(-2px) rotate(2deg);
+  clip-path: polygon(0 0,100% 0,100% 100%,0 100%,0 24%);
+}
+.whale-invitation {
+  position: absolute;
+  top: calc(100% - 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 5px 4px;
+  white-space: nowrap;
+  font: 500 16px/1.2 'Caveat', Georgia, serif;
+  color: #466681;
+}
+.whale-passage:is(:hover,:focus-visible) .whale-invitation {
+  color: #234b96;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.whale-tap { display: none; }
+@media (pointer: coarse) {
+  .whale-click { display: none; }
+  .whale-tap { display: inline; }
+}
+@media (hover: none), (max-width: 650px) {
+  .whale-passage img {
+    transform: translateX(-6px) rotate(-6deg);
+    clip-path: polygon(34% 0,100% 0,100% 100%,37% 90%,30% 35%);
+  }
+}
+@media (max-width: 400px) {
+  .whale-line {font-size: clamp(16px,5vw,20px);}
+}
+@media (max-width: 480px) {
+  .whale-invitation { left: auto; right: 0; transform: none; }
+}
+.whale-brush, .whale-arrival::after {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2147483646;
+  pointer-events: none;
+}
+.whale-arrival::after {
+  content: "";
+  background: #234b96;
+  animation: arrive-in-elsewhere .54s cubic-bezier(.25,.65,.4,1) both;
+}
+@keyframes arrive-in-elsewhere {
+  0% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whale-passage img, .whale-invitation { animation: none; transition: none; }
+  .whale-arrival::after { display: none; }
+}
+@media print { .whale-passage, .whale-brush { display: none; } }
