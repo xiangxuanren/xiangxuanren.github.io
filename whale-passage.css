@@ -187,26 +187,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: festival-twilight 8.4s both;
+  opacity: var(--concert-dusk, 0);
 
   background: linear-gradient(172deg, #203151ec, #42547cbd 38%, #855c708c 70%, #edca942b);
 }
 
-@keyframes festival-twilight {
-  0%, 100% { opacity: 0; }
-  13%, 76% { opacity: 1; }
-}
 .planet-card { position: relative; }
-#planet-welcome .landing-planet {
-  position: absolute;
-  inset: auto;
-  z-index: 6;
-  pointer-events: none;
-}
-#planet-welcome.is-landing .planet-card,
-#planet-welcome.is-landing #arrival-sky,
-#planet-welcome.is-landing::before,
-#planet-welcome.is-landing::backdrop {
-  animation: landing-reveal .65s both;
-}
-@keyframes landing-reveal { to { opacity: 0; } }

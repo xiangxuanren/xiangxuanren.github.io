@@ -12,58 +12,52 @@
     blue: ["#c1ffef", "#63d7df", "#729ce9"],
     lilac: ["#ffdaeb", "#dca7df", "#a492dd"]
   };
-  // Time of bloom, horizontal position, height relative to the planet, style.
-  const welcomeScore = [
-    [0.85, .22, -.02, "honey", "flower"], [1.5, .79, .27, "rose", "flower"],
-    [2.1, .11, .63, "blue", "ring"], [2.55, .65, -.45, "blue", "flower"],
-    [3.05, .31, -.55, "rose", "ring"], [3.55, .86, .02, "lilac", "flower"],
-    [4.15, .17, .26, "honey", "willow"], [4.55, .74, -.16, "honey", "willow"]
+  // Cue times are seconds into this particular Goldstein/Eide recording.
+  // Single stems answer the opening violin; outer pairs join on the accented attacks.
+  const score = [
+    [1.46,.20,.28,"honey","bud"], [3.86,.79,.26,"rose","bud"],
+    [5.94,.32,.19,"blue","bud"],
+    [8.00,.22,.22,"rose","flower"], [8.00,.78,.23,"blue","flower"],
+    [10.23,.51,.19,"honey","ring"], [12.57,.65,.27,"lilac","flower"],
+    [16.56,.18,.23,"honey","palm"], [16.56,.82,.23,"honey","palm"],
+    [18.59,.48,.18,"lilac","ring"],
+    [20.60,.29,.24,"rose","crown"], [20.60,.71,.24,"blue","crown"],
+    [21.61,.50,.21,"honey","flower"], [24.62,.78,.19,"lilac","willow"],
+    [26.68,.22,.24,"rose","willow"],
+    [29.01,.15,.18,"blue","ring"], [29.01,.85,.18,"lilac","ring"],
+    [30.47,.34,.25,"honey","palm"], [31.49,.66,.25,"honey","palm"],
+    [32.53,.50,.19,"rose","crown"], [34.09,.21,.22,"lilac","flower"],
+    [36.15,.72,.24,"blue","flower"],
+    [38.68,.13,.26,"honey","palm"], [38.68,.87,.26,"honey","palm"],
+    [39.82,.32,.22,"rose","crown"], [39.82,.68,.22,"blue","crown"],
+    [40.33,.16,.25,"honey","willow"], [40.33,.50,.20,"honey","brocade"],
+    [40.33,.84,.25,"honey","willow"]
   ];
-  const townScore = [
-    [.9,.18,.29,"rose","flower"], [1.3,.80,.27,"blue","flower"],
-    [2.15,.49,.20,"honey","crown"], [2.7,.28,.18,"lilac","ring"],
-    [3.1,.70,.24,"rose","ring"], [4.1,.11,.32,"blue","flower"],
-    [4.35,.90,.30,"honey","flower"], [5.05,.51,.22,"rose","crown"],
-    [5.95,.23,.19,"honey","willow"], [6.35,.74,.16,"honey","willow"],
-    [7.6,.40,.18,"blue","ring"], [8.15,.62,.16,"lilac","flower"],
-    [9.4,.22,.23,"rose","willow"], [9.65,.79,.23,"honey","willow"]
-  ];
-  // Overlapping volleys leave room for a single, slower central finale.
-  welcomeScore.push(
-    [2.7,.12,.03,"lilac","palm"], [2.85,.89,.13,"blue","palm"],
-    [4.46,.26,-.40,"rose","crown"], [4.72,.81,-.32,"lilac","crown"]
-  );
-  townScore.push(
-    [3.82,.32,.36,"honey","palm"], [3.94,.68,.36,"honey","palm"],
-    [7.02,.13,.28,"rose","palm"], [7.15,.87,.28,"blue","palm"],
-    [10.6,.33,.26,"lilac","crown"], [10.87,.67,.28,"blue","crown"],
-    [12.4,.10,.33,"honey","palm"], [12.52,.90,.33,"honey","palm"],
-    [13.05,.23,.22,"rose","flower"], [13.25,.77,.22,"lilac","flower"],
-    [14.4,.45,.18,"blue","ring"], [14.61,.56,.19,"rose","ring"],
-    [15.4,.19,.25,"honey","willow"], [15.6,.81,.25,"honey","willow"],
-    [16.15,.35,.27,"rose","crown"], [16.32,.66,.27,"blue","crown"],
-    [17.25,.50,.24,"honey","brocade"]
-  );
   const meteorColors = ["#b1ffff", "#ffe5a4", "#e6d9ff"];
-  const meteors = Array.from({length: 40}, (_, i) => ({
-    time: 8 + i * .31 + .17 * Math.sin(i * 7),
+  const meteors = Array.from({length: 18}, (_, i) => ({
+    time: 44.26 + i * .14 + .05 * Math.sin(i * 7),
     x: .28 + ((i * .618) % 1) * 1.1,
     y: ((i * .373) % 1) * .26 - .08,
     speed: .70 + (i % 4) * .09,
     color: meteorColors[i % 3],
     size: i % 6 === 0 ? 1.8 : .8 + (i % 3) * .13
   }));
+  const previewStart = performance.now() / 1000;
   function playSky(canvas, inTown) {
     if (reduced.matches || document.hidden) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const host = inTown ? world : welcome;
-    const score = inTown ? townScore : welcomeScore;
-    const duration = inTown ? 23 : 8.4;
+    const concert = window.elsewhereConcert;
+    const trackLength = () => concert?.duration || 48.45;
+    const entry = concert?.time ?? 0;
+    const cycle = Math.floor(entry / trackLength());
+    // Visitors arriving during the last falling stars may stay for the next phrase.
+    const lastCycle = cycle + (inTown && entry % trackLength() > 44 ? 1 : 0);
     canvas.hidden = false;
     const blooms = score.map(([time, x, y, palette, shape]) => {
       const palm = shape === "palm", brocade = shape === "brocade", crown = shape === "crown";
-      const count = brocade ? 188 : crown ? 126 : palm ? 48 : 82;
+      const count = shape === "bud" ? 34 : brocade ? 166 : crown ? 104 : palm ? 48 : 82;
       const sparks = Array.from({length: count}, (_, i) => {
         // Group the palm into fronds. Crowns have a warm inner sphere and a colored outer shell.
         const angle = palm ? -Math.PI * (.1 + .8 * (Math.floor(i / 6) / 7)) + .08 * Math.random()
@@ -91,10 +85,10 @@
       } else {
         const planet = welcome.querySelector(".planet-portrait").getBoundingClientRect();
         planetSize = planet.height;
-        planetY = planet.top + planet.height * (width < 600 ? -.31 : .28);
+        planetY = planet.top + planet.height * (width < 600 ? -.54 : -.24);
         scale = Math.min(width * .19, height * .19, 150);
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -152,7 +146,7 @@
       }
       const brocade = bloom.shape === "brocade", palm = bloom.shape === "palm";
       const curtain = brocade || palm || bloom.shape === "willow";
-      const radius = scale * (brocade ? 1.75 : bloom.shape === "crown" ? 1.30 : curtain ? 1.15 : .91);
+      const radius = scale * (bloom.shape === "bud" ? .46 : brocade ? 1.75 : bloom.shape === "crown" ? 1.30 : curtain ? 1.15 : .91);
       const spread = t => radius * (1 - Math.exp(-(curtain ? 1.55 : 2.4) * t));
       const fall = t => radius * (curtain ? .088 : .068) * t * t;
       const reach = spread(age), drop = fall(age);
@@ -239,6 +233,7 @@
     function finish() {
       cancelAnimationFrame(frame);
       host.classList.remove("is-celebrating");
+      host.style.removeProperty("--concert-dusk");
       canvas.hidden = true;
       canvas.width = canvas.height = 1;
       window.removeEventListener("resize", resize);
@@ -257,13 +252,21 @@
     host.addEventListener("close", finish);
     if (inTown) motion.addEventListener("click", finish);
     host.classList.add("is-celebrating");
-    const start = performance.now();
+    let nextFrame = 0;
     function draw(now) {
-      const time = (now - start) / 1000;
-      if (time > duration || (!inTown && !welcome.open)) { finish(); return; }
+      const heard = concert?.time;
+      // If the device has no playable audio, the muted show can still be enjoyed.
+      const elapsed = heard && heard > 0 ? heard : (!concert || concert.silentPreview ? now / 1000 - previewStart : 0);
+      const duration = trackLength();
+      if (elapsed >= (lastCycle + 1) * duration || (!inTown && !welcome.open)) { finish(); return; }
+      const time = elapsed % duration;
+      if (now < nextFrame) { frame = requestAnimationFrame(draw); return; }
+      nextFrame = now + 1000 / 32;
+      const light = Math.min(1, time / 5, (duration - time) / 3.5);
+      host.style.setProperty("--concert-dusk", String(Math.max(0, light)));
       ctx.clearRect(0, 0, width, height);
       for (const bloom of blooms) drawBloom(bloom, time);
-      if (inTown) drawMeteors(time);
+      if (time >= 44.26) drawMeteors(time);
       frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
@@ -273,30 +276,4 @@
   if (!welcome?.open) { enterTown(); return; }
   playSky(document.getElementById("arrival-sky"), false);
   welcome.addEventListener("close", enterTown, {once: true});
-  const form = welcome.querySelector("form");
-  let landing;
-  form.addEventListener("submit", event => {
-    const planet = welcome.querySelector(".painted-planet");
-    if (reduced.matches || !planet.animate) return;
-    event.preventDefault();
-    if (landing) return;
-    const rect = planet.getBoundingClientRect();
-    const globe = planet.cloneNode();
-    globe.classList.add("landing-planet");
-    Object.assign(globe.style, {
-      left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px"
-    });
-    welcome.classList.add("is-landing");
-    welcome.append(globe);
-    const scale = 1.15 * Math.hypot(innerWidth, innerHeight) / rect.width;
-    const dx = innerWidth / 2 - rect.left - rect.width / 2;
-    const dy = innerHeight / 2 - rect.top - rect.height / 2;
-    landing = globe.animate([
-      {transform: "none", opacity: 1},
-      {opacity: 1, offset: .76},
-      {transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0}
-    ], {duration: 720, easing: "cubic-bezier(.48,.03,.77,.48)", fill: "forwards"});
-    landing.onfinish = () => { if (welcome.open) welcome.close(); };
-    welcome.addEventListener("close", () => { landing.cancel(); globe.remove(); }, {once: true});
-  });
 })();

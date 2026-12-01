@@ -22,7 +22,7 @@ def bundle(destination):
     page = re.sub(r'<script\s+src="([^"]+)"\s*>\s*</script>', embed_script, page)
     page = re.sub(r'data-track="([^"]+)"',
                   lambda track: 'data-track="data:audio/mpeg;base64,' +
-                  base64.b64encode((ROOT / track[1]).read_bytes()).decode("ascii") + '"', page)
+                  base64.b64encode((ROOT / track[1].partition("?")[0]).read_bytes()).decode("ascii") + '"', page)
     destination.write_text(page, encoding="utf-8")
 
 if __name__ == "__main__":

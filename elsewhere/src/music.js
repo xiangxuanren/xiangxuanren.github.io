@@ -1,51 +1,80 @@
-// One player carries the score through the welcome, the town and its papers.
+// Decode once. The audio rendering thread owns both the loop and the performance clock.
 (() => {
   const button = document.getElementById("music");
-  const player = new Audio();
-  player.src = button.dataset.track;
-  player.loop = true;
-  player.volume = 0.48;
+  const Engine = window.AudioContext || window.webkitAudioContext;
+  if (!Engine) { button.hidden = true; return; }
 
+  const context = new Engine({latencyHint: "playback"});
+  const volume = context.createGain();
+  volume.connect(context.destination);
   let muted = false;
-  let leaving = false;
   try { muted = sessionStorage.getItem("elsewhere-muted") === "yes"; } catch {}
+  volume.gain.value = muted ? 0 : .48;
+  let source, recording, startedAt, away = false, failed = false;
   const description = "Mozart · K. 219. Ben Goldstein, violin · Bendik Eide, piano.";
 
+  window.elsewhereConcert = {
+    get time() {
+      if (!source) return null;
+      const output = context.getOutputTimestamp?.().contextTime;
+      return Math.max(0, (output > 0 ? output : context.currentTime) - startedAt);
+    },
+    get duration() { return source?.buffer.duration; },
+    get silentPreview() { return muted || failed || context.state === "closed"; }
+  };
+
   function render() {
-    const playing = !muted && !player.paused;
-    button.setAttribute("aria-pressed", String(playing));
-    button.title = (playing ? "Mute music. " : "Play music. ") + description;
+    const on = !muted && !!source && context.state === "running";
+    button.setAttribute("aria-pressed", String(on));
+    button.title = (on ? "Mute music. " : "Play music. ") + description;
   }
 
-  function play() {
-    if (muted || leaving || !player.paused) return;
-    if (player.error) player.load();
-    player.play().catch(error => {
-      if (error.name !== "NotAllowedError" && error.name !== "AbortError") {
+  async function prepare() {
+    const response = await fetch(button.dataset.track);
+    if (!response.ok) throw new Error("Music unavailable");
+    const buffer = await context.decodeAudioData(await response.arrayBuffer());
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(volume);
+    startedAt = context.currentTime;
+    source.start(startedAt);
+    render();
+  }
+
+  function start() {
+    if (away) return;
+    if (context.state !== "running") context.resume().catch(render);
+    if (!recording) {
+      failed = false;
+      recording = prepare().catch(() => {
+        recording = null;
+        failed = true;
         document.getElementById("live").textContent = "Music unavailable. Select the note to retry.";
-      }
-      render();
-    });
+        render();
+      });
+    }
   }
 
   button.addEventListener("click", () => {
-    muted = !player.paused;
+    muted = !muted && !!source && context.state === "running";
     try { sessionStorage.setItem("elsewhere-muted", muted ? "yes" : "no"); } catch {}
-    if (muted) player.pause();
-    else play();
+    volume.gain.setTargetAtTime(muted ? 0 : .48, context.currentTime, .025);
+    start();
     render();
   });
-
-  // A direct visit can require one gesture before the browser allows audio.
+  // Browsers that block a direct visit can unlock on the first ordinary gesture.
   function unlock(event) {
-    if (!button.contains(event.target)) play();
+    if (!button.contains(event.target) && (context.state !== "running" || !recording)) start();
   }
   document.addEventListener("click", unlock, true);
   document.addEventListener("keydown", unlock, true);
-  player.addEventListener("playing", render);
-  player.addEventListener("pause", render);
-  window.addEventListener("pagehide", () => { leaving = true; player.pause(); });
-  window.addEventListener("pageshow", () => { leaving = false; play(); });
+  context.addEventListener("statechange", render);
+  window.addEventListener("pagehide", () => { away = true; context.suspend().catch(render); });
+  window.addEventListener("pageshow", () => { away = false; start(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && context.state !== "running") start();
+  });
   render();
-  play();
+  start();
 })();
