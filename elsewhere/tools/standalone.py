@@ -7,7 +7,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 
 def embed_script(match):
-    script = (ROOT / match[1]).read_text(encoding="utf-8")
+    script = (ROOT / match[1].partition("?")[0]).read_text(encoding="utf-8")
     if Path(match[1]).name == "residents.js":
         def embed_picture(image):
             data = base64.b64encode((ROOT / image[1]).read_bytes()).decode("ascii")
