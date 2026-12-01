@@ -18,7 +18,7 @@ def embed_script(match):
 def bundle(destination):
     page = (ROOT / "index.html").read_text(encoding="utf-8")
     page = re.sub(r'<link\s+rel="stylesheet"\s+href="([^"]+)"\s*/?>',
-                  lambda tag: "<style>" + (ROOT / tag[1]).read_text(encoding="utf-8") + "</style>", page)
+                  lambda tag: "<style>" + (ROOT / tag[1].partition("?")[0]).read_text(encoding="utf-8") + "</style>", page)
     page = re.sub(r'<script\s+src="([^"]+)"\s*>\s*</script>', embed_script, page)
     page = re.sub(r'data-track="([^"]+)"',
                   lambda track: 'data-track="data:audio/mpeg;base64,' +
