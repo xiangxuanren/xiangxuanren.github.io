@@ -103,7 +103,7 @@ function meet(a) {
   );
   txt("origin", p.method ? p.name + " · " + p.job : p.job);
   txt("name", p.method || p.name);
-  txt("quote", "“" + p.quote + "”");
+  txt("quote", "“" + (riverbank.remark(p.key) || p.quote) + "”");
   txt("voice", p.voice);
   txt("method", p.method || "");
   $("method").hidden = !p.method;
@@ -185,6 +185,7 @@ $("mission").onclick = () => {
   } catch {}
   $("profile").close();
   a.start = t;
+  riverbank.leave();
   cueMission(p.key);
   if (paused) {
     t += 2;
@@ -248,10 +249,12 @@ function motion() {
 $("motion").onclick = () => {
   paused = !paused;
   motion();
+  render();
 };
 media.addEventListener("change", (e) => {
   paused = e.matches;
   motion();
+  render();
 });
 function element(tag, cls, text) {
   const el = document.createElement(tag);

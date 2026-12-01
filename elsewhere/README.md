@@ -17,6 +17,7 @@ From this folder run `python3 -m http.server 8000` and visit `http://localhost:8
 - `index.html` and `src/world.css` contain the page layout, welcome banner, resident register, and reading panels.
 - `src/residents.js` contains the paper titles, short names, authors, external links, character profiles, and relative artwork paths. Keep a resident’s key stable when changing its name or picture.
 - `src/air-and-water.js` moves the painted clouds, foliage, waterfall, and river. The pennants and airborne residents respond to the same wind. The original painting also serves browsers without WebGL.
+- `src/riverbank.js` follows Hmm’s rain cloud, Bloom’s poppy boat, Comma and Echo’s shore light. The blue bench lets a visitor stay for the ending. With animation paused the same story can be read one still at a time.
 - `src/moving-day.js` defines the three address wishes, destinations, timing, and animated guest room. `src/wish-scenes.js` paints the wish tickets and the three pop-up endings.
 - `src/stage.js` places the residents and draws their work. `src/puppets.js` articulates the paintings. `src/sketchbook.js` draws the shared garden and interactive paper illustrations.
 - `src/ui.js` connects the register, dialogues, address picker and motion controls. The pause button supports stepping through the story one moment at a time.

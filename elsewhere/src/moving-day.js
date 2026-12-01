@@ -512,7 +512,7 @@ function paintPassage(c, p, size) {
   c.restore();
 }
 
-function storyOver(c, p, g) {
+function storyOver(c, p, g, riverLine) {
   const d = addresses[addressIndex];
   const size = Math.max(17, Math.min(38, width * 0.045));
   const arrived = p >= 1;
@@ -552,7 +552,7 @@ function storyOver(c, p, g) {
     box.style.setProperty("--right-space", width - g.room.x + "px");
     box.style.top = g.room.y + size * 0.15 + "px";
   }
-  $("replay").hidden = idle;
+  $("replay").hidden = idle || !!riverLine;
   const ferryLine = skyFerry.draw(c, g);
   const phases = [
     "Porch opens the little room. In goes your wish.",
@@ -567,10 +567,10 @@ function storyOver(c, p, g) {
   let beat = moments.length - 1;
   while (beat > 0 && p < moments[beat]) beat--;
   const line =
-    ferryLine ||
+    riverLine || ferryLine ||
     (idle ? "Porch built a spare room. Who needs it?" : phases[beat]);
   if (line !== lastLine) {
-    document.querySelector(".festival-line strong").textContent = ferryLine
+    document.querySelector(".festival-line strong").textContent = riverLine ? "By the river" : ferryLine
       ? "Sky ferry"
       : idle
         ? "The spare room"
@@ -608,6 +608,7 @@ function initAddresses() {
     info.append(name, stop);
     ticket.append(seal, info);
     ticket.onclick = () => {
+      riverbank.leave();
       skyFerry.clearStillArrival();
       addressIndex = i;
       journeyStart = paused ? t - journeySeconds : t;

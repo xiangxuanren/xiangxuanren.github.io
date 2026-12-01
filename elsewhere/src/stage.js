@@ -364,7 +364,9 @@ function render() {
   const p = progress(),
     g = trip(p);
 
+  const afternoon = riverbank.scene(p);
   storyUnder(c, p, g);
+  riverbank.paint(c, afternoon);
   for (const a of paintOrder) {
     const k = a.p.key;
     let f = (t / (8.4 + (a.i % 5) * 1.62) + a.phase) % 1;
@@ -374,12 +376,18 @@ function render() {
       if (v < 1 && k !== "cudam") f = v;
       else a.start = null;
     }
+    const ride = k === "untrack" ? afternoon.ride : 0;
+    if (ride) f += (0.52 - f) * ride;
     const [dx, dy, angle] = moveRole(k, f);
     let x = a.x + dx * a.w,
       y = a.y + dy * a.w;
     if (k === "getok") {
       x = g.whale.x;
       y = g.whale.y + dy * a.w * 0.16;
+    }
+    if (ride) {
+      x += (afternoon.boat.x - x) * ride;
+      y += (afternoon.boat.y - a.h * 0.37 - y) * ride;
     }
     const wind = breeze(x / width);
     const airborne = ["getok", "radar", "pixelpilot", "sparsepp"].includes(k);
@@ -426,18 +434,28 @@ function render() {
     c.save();
     c.translate(a.x, a.y);
     c.scale(a.w, a.w);
-    workMarks(c, k, f);
+    if (ride < 1) {
+      c.globalAlpha = 1 - ride;
+      workMarks(c, k, f);
+    }
     c.restore();
     c.save();
     c.translate(x, y);
     c.rotate(angle + (airborne ? wind * 0.028 : 0) - heel * 0.055);
     if (k === "untrack") {
       const dive = windowOf(f, 0.18, 0.42, 0.59, 0.84);
-      c.globalAlpha = 1 - dive * 0.46;
+      c.globalAlpha = 1 - dive * 0.46 * (1 - ride);
     }
-    if (typeof drawPuppet === "function") drawPuppet(c, a, f, 0, 0);
+    const tucked = ride * windowOf(afternoon.time, 23.5, 28, 36, 40);
+    if (tucked < 1) {
+      c.save();
+      c.globalAlpha *= 1 - tucked;
+      drawPuppet(c, a, f, 0, 0);
+      c.restore();
+    }
+    if (tucked) riverbank.restingSwallow(c, a, tucked);
     c.restore();
-    if (k === "untrack") {
+    if (k === "untrack" && ride < 0.1) {
       const gx = x + a.w * 0.47,
         gy = a.floor + a.h * (0.12 + 0.17 * wave(f + 0.12));
       oval(c, gx, gy, a.w * 0.09, a.w * 0.035, "#ce9950", -0.15);
@@ -454,7 +472,7 @@ function render() {
     if (k === "ship" || k === "untrack" || k === "agentworld") {
       const tide = k === "untrack" ? windowOf(f, 0.14, 0.4, 0.64, 0.9) : 0.42;
       c.save();
-      c.globalAlpha = 0.34 + tide * 0.32;
+      c.globalAlpha = (0.34 + tide * 0.32) * (1 - ride);
       for (let j = 0; j < 2; j++) {
         c.beginPath();
         c.ellipse(
@@ -473,7 +491,7 @@ function render() {
       c.restore();
     }
   }
-  storyOver(c, p, g);
+  storyOver(c, p, g, afternoon.line);
 }
 function frame(now) {
   requestAnimationFrame(frame);

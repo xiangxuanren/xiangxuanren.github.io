@@ -339,6 +339,7 @@ const skyFerry = (() => {
   chart.querySelectorAll("[data-guide]").forEach(
     (b) =>
       (b.onclick = () => {
+        riverbank.leave();
         pilot = b.dataset.guide;
         stillArrival = paused ? routes[pilot].ending : "";
         departed = paused ? null : t;

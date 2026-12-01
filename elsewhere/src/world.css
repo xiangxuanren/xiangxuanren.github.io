@@ -1095,3 +1095,52 @@ h1 {
 }
 
 #world .notice { font-size: clamp(13px, 1.1vw, 16px); }
+
+/* A real seat in the painting, with its hit area ending at the riverbank. */
+#river-seat {
+  position: absolute;
+  z-index: 3;
+  left: 56%;
+  top: 91.7%;
+  transform: translate(-50%, -87%);
+  width: clamp(44px, 7%, 70px);
+  height: clamp(44px, 5%, 55px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 35%;
+}
+#world.tall #river-seat { left: 58%; top: 86.5%; }
+#river-seat span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  border-radius: 10px 4px 9px 5px;
+  color: #285258;
+  background: #fff5dced;
+  font: italic 14px/1.2 Georgia, serif;
+  white-space: nowrap;
+  opacity: 0;
+}
+#river-seat:is(:hover,:focus-visible,[aria-pressed="true"]) span { opacity: 1; }
+#river-next {
+  pointer-events: auto;
+  min-height: 32px;
+  padding: 2px 7px;
+  color: #254f55;
+  background: #fcf5de;
+  border: 1px solid #aaab8f;
+  border-radius: 3px;
+  font: italic 14px/1.1 Georgia, serif;
+}
+#world.by-the-river .festival-line strong { color: #37666a; }
+@media (hover: none) {
+  #river-seat:not([aria-pressed="true"]) span { opacity: 1; font-size: 12px; }
+}
+
+@media (max-width: 440px) {
+  #world.by-the-river .notice { left: 4px; right: 4px; max-width: none; gap: 4px; padding: 4px 5px; font-size: 13px; }
+  #river-next { padding: 2px 4px; font-size: 13px; }
+}

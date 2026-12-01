@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#fbfaf7" />
     <title>The Republic of Elsewhere · Xiangxuan Ren</title>
-    <link rel="stylesheet" href="./src/world.css?v=wishroom1" />
+    <link rel="stylesheet" href="./src/world.css?v=riverbank1" />
     <link rel="stylesheet" href="../whale-passage.css?v=concerto7" />
   </head>
   <body>
@@ -34,6 +34,7 @@
       <button id="ferry-dock" aria-label="Board the sky ferry" aria-haspopup="dialog">
         <canvas width="120" height="80" aria-hidden="true"></canvas><span>Sky ferry</span>
       </button>
+      <button id="river-seat" aria-pressed="false"><span>Sit awhile</span></button>
       <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
       <div id="addresses">
         <button id="addressBtn" aria-haspopup="dialog">
@@ -53,6 +54,7 @@
         <div class="festival-line">
           <strong>The spare room</strong><span id="news" role="status">Porch built a spare room. Who needs it?</span>
         </div>
+        <button id="river-next" hidden>Next moment</button>
         <button id="replay" hidden aria-label="Replay the wish">↺</button>
       </div>
     </main>
@@ -162,13 +164,14 @@
     <script src="./src/residents.js"></script>
     <script src="./src/sketchbook.js"></script>
     <script src="./src/puppets.js"></script>
-    <script src="./src/stage.js?v=skyferry1"></script>
+    <script src="./src/stage.js?v=riverbank1"></script>
     <script src="./src/air-and-water.js"></script>
     <script src="./src/wish-scenes.js"></script>
-    <script src="./src/moving-day.js?v=wishroom1"></script>
+    <script src="./src/moving-day.js?v=riverbank1"></script>
     <script src="./src/music.js?v=concerto7"></script>
     <script src="./src/arrival-sky.js?v=concerto7"></script>
-    <script src="./src/sky-ferry.js?v=wishroom1"></script>
-    <script src="./src/ui.js?v=wishroom1"></script>
+    <script src="./src/sky-ferry.js?v=riverbank1"></script>
+    <script src="./src/riverbank.js"></script>
+    <script src="./src/ui.js?v=riverbank1"></script>
   </body>
 </html>
