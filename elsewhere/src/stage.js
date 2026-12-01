@@ -484,7 +484,7 @@ function frame(now) {
   const dt = previous ? Math.min(0.06, (now - previous) / 1000) : 0;
   previous = now;
   if (paused) return;
-  if ($("profile").open || $("address").open) return;
+  if ($("profile").open || $("address").open || $("ferry-chart").open) return;
   if ($("dream").open) {
     garden($("garden"), now / 1000);
     return;

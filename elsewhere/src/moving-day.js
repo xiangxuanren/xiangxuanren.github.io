@@ -464,9 +464,12 @@ function storyOver(c, p, g) {
   ];
   let index = 0;
   while (index + 1 < moments.length && moments[index + 1] <= p) index++;
-  if (lines[index] !== lastLine) {
-    $("news").textContent = lines[index];
-    lastLine = lines[index];
+  const ferryLine = skyFerry.draw(c, g);
+  const line = ferryLine || lines[index];
+  if (line !== lastLine) {
+    document.querySelector(".festival-line strong").textContent = ferryLine ? "Sky ferry" : "Moving Day";
+    $("news").textContent = line;
+    lastLine = line;
   }
 }
 function initAddresses() {

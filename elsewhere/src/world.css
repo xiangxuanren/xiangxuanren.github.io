@@ -984,3 +984,70 @@ h1 {
   background: linear-gradient(178deg, #101a3bf9 0%, #28244ceb 21%, #674571b8 40%, #da90714a 61%, transparent 76%);
   opacity: var(--concert-dusk, 0);
 }
+
+#ferry-dock {
+  position: absolute;
+  z-index: 3;
+  left: 31%;
+  top: 85.8%;
+  transform: translate(-50%, -50%);
+  width: clamp(44px, 5vw, 66px);
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+#world.tall #ferry-dock { left: 34%; top: 85.5%; }
+#ferry-dock canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 1px #34577768);
+}
+#ferry-dock::before {
+  content: "";
+  position: absolute;
+  left: 6%; right: 6%; bottom: 11%; height: 15%;
+  border-bottom: 2px solid #f8e4a7;
+  border-radius: 50%;
+}
+#ferry-dock span {
+  position: absolute;
+  bottom: 86%; left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  white-space: nowrap;
+  border-radius: 8px;
+  color: #20434c;
+  background: #fff8e7;
+  font: italic 13px/1.45 Georgia, serif;
+  opacity: 0;
+}
+#ferry-dock:is(:hover,:focus-visible) span { opacity: 1; }
+#ferry-dock.at-sea canvas { opacity: .22; }
+@media (prefers-reduced-motion: no-preference) {
+  #world:has(#motion[aria-label="Pause animation"]) #ferry-dock:not(.at-sea) canvas {
+    animation: ferry-bob 3.8s ease-in-out infinite alternate;
+  }
+  @keyframes ferry-bob { from { transform: translateY(1px) rotate(-4deg); } to { transform: translateY(-2px) rotate(3deg); } }
+}
+#ferry-chart { width: min(390px, 93vw); background: #fbf4df; color: #304846; border-color: #a88a58; }
+.ferry-page { padding: 30px clamp(19px, 6vw, 32px) 20px; }
+.ferry-page > small { font: italic 14px Georgia, serif; color: #785626; }
+.ferry-page h2 { margin: .4em 0 .2em; font: normal 31px/1.1 Georgia, serif; letter-spacing: -.04em; }
+.ferry-page p { font: 16px/1.45 Georgia, serif; margin: .65em 0 1em; }
+.ferry-page button {
+  display: flex; gap: 13px; align-items: center; text-align: left; width: 100%;
+  border-top: 1px solid #cabd9b; padding: 10px 3px;
+}
+.ferry-page button:is(:hover,:focus-visible) { background: #f0e7cc; }
+.ferry-page img { width: 50px; height: 47px; object-fit: contain; }
+.ferry-page strong,.ferry-page em { display: block; }
+.ferry-page strong { font: 20px Georgia, serif; }
+.ferry-page em { font: italic 14px/1.5 Georgia, serif; color: #586665; }
+.sailing-mark { margin-left: auto; color: #396b6d; }
+#ferry-map {
+  width: 100%; height: auto; display: block; margin: 0 0 12px;
+  border-radius: 46% 46% 3px 3px / 10% 10% 3px 3px;
+}

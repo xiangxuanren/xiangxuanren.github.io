@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#fbfaf7" />
     <title>The Republic of Elsewhere · Xiangxuan Ren</title>
-    <link rel="stylesheet" href="./src/world.css?v=concerto7" />
+    <link rel="stylesheet" href="./src/world.css?v=skyferry1" />
     <link rel="stylesheet" href="../whale-passage.css?v=concerto7" />
   </head>
   <body>
@@ -31,6 +31,9 @@
       <canvas id="life" aria-hidden="true"></canvas>
       <canvas id="festival-sky" aria-hidden="true" hidden></canvas>
       <div id="cast"></div>
+      <button id="ferry-dock" aria-label="Board the sky ferry" aria-haspopup="dialog">
+        <canvas width="120" height="80" aria-hidden="true"></canvas><span>Sky ferry</span>
+      </button>
       <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
       <div id="addresses">
         <button id="addressBtn" aria-haspopup="dialog">
@@ -53,6 +56,17 @@
         <button id="replay" aria-label="Replay Moving Day">↺</button>
       </div>
     </main>
+    <dialog id="ferry-chart" aria-labelledby="ferry-title" aria-describedby="ferry-question">
+      <button class="close" aria-label="Close">×</button>
+      <div class="ferry-page">
+        <small>The sky ferry</small>
+        <h2 id="ferry-title">Can a river sail uphill?</h2>
+        <p id="ferry-question">Isle has a whole sky, but no fish. Who will help you bring a few?</p>
+        <canvas id="ferry-map" width="640" height="204" aria-hidden="true"></canvas>
+        <button data-guide="litefusion"><img alt=""><span><strong>Sail with Porch</strong><em>“A roof makes a fine sail.”</em></span><i class="sailing-mark" aria-label="Sailed" hidden>✓</i></button>
+        <button data-guide="dualattention"><img alt=""><span><strong>Sail with Shuttle</strong><em>“My bridge can spare a thread.”</em></span><i class="sailing-mark" aria-label="Sailed" hidden>✓</i></button>
+      </div>
+    </dialog>
     <dialog id="address" aria-labelledby="addressTitle">
       <button class="close" aria-label="Close">×</button>
       <div class="panel">
@@ -149,11 +163,12 @@
     <script src="./src/residents.js"></script>
     <script src="./src/sketchbook.js"></script>
     <script src="./src/puppets.js"></script>
-    <script src="./src/stage.js"></script>
+    <script src="./src/stage.js?v=skyferry1"></script>
     <script src="./src/air-and-water.js"></script>
-    <script src="./src/moving-day.js"></script>
+    <script src="./src/moving-day.js?v=skyferry1"></script>
     <script src="./src/music.js?v=concerto7"></script>
     <script src="./src/arrival-sky.js?v=concerto7"></script>
+    <script src="./src/sky-ferry.js"></script>
     <script src="./src/ui.js"></script>
   </body>
 </html>
