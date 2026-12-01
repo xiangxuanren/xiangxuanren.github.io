@@ -101,11 +101,12 @@ function meet(a) {
     "--portrait-ink",
     ["#809bba", "#75a79d", "#d8a580"][p.world % 3],
   );
-  txt("origin", p.name + " · " + p.job);
-  txt("name", p.method || p.topic);
+  txt("origin", p.method ? p.name + " · " + p.job : p.job);
+  txt("name", p.method || p.name);
   txt("quote", "“" + p.quote + "”");
   txt("voice", p.voice);
-  txt("method", p.method || p.topic);
+  txt("method", p.method || "");
+  $("method").hidden = !p.method;
   txt("paperTitle", p.title);
   txt("detail", p.detail);
   txt(
@@ -310,8 +311,10 @@ for (const [i, p] of people.entries()) {
   img.onload = sizeCast;
   img.src = art[p.key];
 }
-// Keep Echo last in the register without changing the cast’s animation order.
-$("entries").append(residents.get("radar").row);
+// List residents whose papers have no short name at the end of the register.
+for (const resident of residents.values()) {
+  if (!resident.p.method) $("entries").append(resident.row);
+}
 world.style.setProperty(
   "--wide-art",
   'url("' + new URL(art.skycommons, document.baseURI).href + '")',

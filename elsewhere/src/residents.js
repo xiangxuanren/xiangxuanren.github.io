@@ -175,7 +175,6 @@ const people = [
       "Adaptive neural network output-feedback tracking control for switched nonlinear ship maneuvering systems with time delays under arbitrary switching",
     authors: "Zhenhua Li, Xiangxuan Ren, Botao Dong, Hong Chen, Weidong Zhang",
     venue: "China Automation Congress · 2022",
-    topic: "Ship Tracking Control",
     paper: "https://doi.org/10.1109/CAC57257.2022.10056105",
     world: 0,
     name: "Tempo",
@@ -191,7 +190,7 @@ const people = [
     successor: "untrack",
     job: "Tide sailor",
     detail:
-      "I come from a ship tracking-control paper. I study how a ship can follow its path when its dynamics switch and feedback arrives late.",
+      "I study how a ship can follow its path when its dynamics switch and feedback arrives late.",
   },
   {
     key: "untrack",
@@ -223,7 +222,6 @@ const people = [
       "Attention-Based Radar and Camera Fusion for Object Detection in Severe Conditions",
     authors: "Min Li, Xiangxuan Ren, Xiaobo Hu, Yunxiang Yang, Weidong Zhang",
     venue: "CISDS 2022",
-    topic: "Radar–Camera Fusion",
     paper: "https://doi.org/10.1109/cisds57597.2022.00026",
     world: 1,
     name: "Echo",
@@ -239,7 +237,7 @@ const people = [
     successor: "agentworld",
     job: "Lantern keeper",
     detail:
-      "I come from a radar–camera fusion paper. I use attention to combine the two sensors for object detection in difficult conditions.",
+      "I use attention to combine radar echoes with camera images and detect objects in difficult conditions.",
   },
   {
     key: "focusgs",
