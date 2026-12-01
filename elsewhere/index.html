@@ -127,6 +127,28 @@
         <button id="helpNext" class="primary">Visit a dreamwright</button>
       </div>
     </dialog>
+    <dialog id="planet-welcome" aria-labelledby="planet-title" aria-describedby="planet-story">
+      <div class="planet-portrait" aria-hidden="true">
+        <div class="painted-planet"></div>
+        <img src="./art/sky-whale.webp" width="138" height="108" alt="">
+      </div>
+      <h2 id="planet-title">Planet <i>Elsewhere</i></h2>
+      <p id="planet-story">I gave each of my papers a name. They grew minds of their own.<br><br>
+        One whale took a whole town into the sky. Come hear the others’ stories.</p>
+      <form method="dialog"><button>Meet the neighbors</button></form>
+    </dialog>
+    <script>
+      if (location.hash === "#whale") {
+        const welcome = document.getElementById("planet-welcome");
+        if (welcome.showModal) {
+          welcome.showModal();
+          welcome.addEventListener("close", () => {
+            document.querySelector("#entries button")?.focus({ preventScroll: true });
+          }, { once: true });
+        }
+        history.replaceState(history.state, "", location.pathname + location.search);
+      }
+    </script>
     <div id="live" role="status" class="sr"></div>
     <script src="./src/residents.js"></script>
     <script src="./src/sketchbook.js"></script>

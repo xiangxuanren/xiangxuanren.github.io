@@ -21,7 +21,7 @@
     if (!ctx) return;
     const box = passage.getBoundingClientRect();
     const width = innerWidth, height = innerHeight;
-    const startX = box.left + box.width * .78, startY = box.top + box.height * .38;
+    const startX = box.left + box.width * .50, startY = box.top + box.height * .52;
     const reach = Math.hypot(Math.max(startX,width-startX),Math.max(startY,height-startY));
     const density = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.ceil(width*density);
