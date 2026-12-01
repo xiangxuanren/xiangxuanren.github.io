@@ -26,6 +26,6 @@ To make one self-contained HTML file after editing, run `python3 tools/standalon
 
 ## Music
 
-Music starts on arrival when the browser allows it, or on the first interaction in town. Select the note to mute it for this visit. Move the pointer, tap the town or navigate with the keyboard to keep it playing. When you rest, the music fades. It resumes where you paused.
+Music starts on arrival when the browser allows it, or on the first interaction in town. The recording loops continuously while you explore or read. Select the note to mute or resume.
 
 Wolfgang Amadeus Mozart, *Violin Concerto No. 5 in A major, K. 219*, first movement. Ben Goldstein plays violin and Bendik Eide plays piano. The Al Goldstein collection at ibiblio supplied the recording. This edition excerpts 0:46.02–1:35.82, applies short fades and encodes the result as MP3. The excerpt is distributed under the same license. [Source recording](https://commons.wikimedia.org/wiki/File:Mozart_-_5th_Concerto,_1st_movement_(Allegro_aperto).ogg) · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)

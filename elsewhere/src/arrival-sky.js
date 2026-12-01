@@ -28,9 +28,25 @@
     [7.6,.40,.18,"blue","ring"], [8.15,.62,.16,"lilac","flower"],
     [9.4,.22,.23,"rose","willow"], [9.65,.79,.23,"honey","willow"]
   ];
+  // Overlapping volleys leave room for a single, slower central finale.
+  welcomeScore.push(
+    [2.7,.12,.03,"lilac","palm"], [2.85,.89,.13,"blue","palm"],
+    [4.46,.26,-.40,"rose","crown"], [4.72,.81,-.32,"lilac","crown"]
+  );
+  townScore.push(
+    [3.82,.32,.36,"honey","palm"], [3.94,.68,.36,"honey","palm"],
+    [7.02,.13,.28,"rose","palm"], [7.15,.87,.28,"blue","palm"],
+    [10.6,.33,.26,"lilac","crown"], [10.87,.67,.28,"blue","crown"],
+    [12.4,.10,.33,"honey","palm"], [12.52,.90,.33,"honey","palm"],
+    [13.05,.23,.22,"rose","flower"], [13.25,.77,.22,"lilac","flower"],
+    [14.4,.45,.18,"blue","ring"], [14.61,.56,.19,"rose","ring"],
+    [15.4,.19,.25,"honey","willow"], [15.6,.81,.25,"honey","willow"],
+    [16.15,.35,.27,"rose","crown"], [16.32,.66,.27,"blue","crown"],
+    [17.25,.50,.24,"honey","brocade"]
+  );
   const meteorColors = ["#b1ffff", "#ffe5a4", "#e6d9ff"];
-  const meteors = Array.from({length: 28}, (_, i) => ({
-    time: 6.2 + i * .28 + .17 * Math.sin(i * 7),
+  const meteors = Array.from({length: 40}, (_, i) => ({
+    time: 8 + i * .31 + .17 * Math.sin(i * 7),
     x: .28 + ((i * .618) % 1) * 1.1,
     y: ((i * .373) % 1) * .26 - .08,
     speed: .70 + (i % 4) * .09,
@@ -43,18 +59,23 @@
     if (!ctx) return;
     const host = inTown ? world : welcome;
     const score = inTown ? townScore : welcomeScore;
-    const duration = inTown ? 16 : 7.7;
+    const duration = inTown ? 23 : 8.4;
     canvas.hidden = false;
     const blooms = score.map(([time, x, y, palette, shape]) => {
-      const count = shape === "crown" ? 124 : shape === "ring" ? 44 : 68;
+      const palm = shape === "palm", brocade = shape === "brocade", crown = shape === "crown";
+      const count = brocade ? 188 : crown ? 126 : palm ? 48 : 82;
       const sparks = Array.from({length: count}, (_, i) => {
-        const angle = 2 * Math.PI * (i + Math.random() * .6) / count;
-        const speed = shape === "ring" ? .88 + .12 * Math.random() : .43 + .65 * Math.random();
+        // Group the palm into fronds. Crowns have a warm inner sphere and a colored outer shell.
+        const angle = palm ? -Math.PI * (.1 + .8 * (Math.floor(i / 6) / 7)) + .08 * Math.random()
+          : 2 * Math.PI * (i + .6 * Math.random()) / count;
+        const inner = (crown || brocade) && i % 3 === 0;
+        const speed = inner ? .40 + .18 * Math.random() : .77 + .26 * Math.random();
+        const depth = shape === "ring" ? .55 : .70 + .32 * Math.random();
         return {
-          dx: Math.cos(angle) * speed,
-          dy: Math.sin(angle) * speed * (shape === "ring" ? .58 : .86),
-          life: (shape === "willow" ? 2.45 : 1.55) + Math.random() * .65,
-          color: colors[palette][i % 3], phase: Math.random() * 6.28
+          dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed * depth,
+          life: (brocade ? 3.85 : palm || shape === "willow" ? 2.9 : 1.9) + Math.random() * .65,
+          color: inner ? colors.honey[i % 3] : colors[palette][i % 3],
+          phase: Math.random() * 6.28, bend: (Math.random() - .5) * .20
         };
       });
       return {time, x, y, shape, sparks};
@@ -66,7 +87,7 @@
       if (inTown) {
         planetY = 0;
         planetSize = height;
-        scale = Math.min(width * .28, height * .25, 225);
+        scale = Math.min(width * .31, height * .24, 260);
       } else {
         const planet = welcome.querySelector(".planet-portrait").getBoundingClientRect();
         planetSize = planet.height;
@@ -88,9 +109,27 @@
       ctx.quadraticCurveTo(x, y, x, y - size);
       ctx.fill();
     }
+    // Paint each soft-edged ember once, then stamp it along the trails.
+    const embers = new Map();
+    function ember(color) {
+      if (embers.has(color)) return embers.get(color);
+      const tile = document.createElement("canvas");
+      tile.width = tile.height = 32;
+      const paint = tile.getContext("2d");
+      const glow = paint.createRadialGradient(16, 16, 0, 16, 16, 16);
+      glow.addColorStop(0, "#fffbe8");
+      glow.addColorStop(.12, "#fff4d4");
+      glow.addColorStop(.25, color);
+      glow.addColorStop(.54, color + "5c");
+      glow.addColorStop(1, color + "00");
+      paint.fillStyle = glow;
+      paint.fillRect(0, 0, 32, 32);
+      embers.set(color, tile);
+      return tile;
+    }
     function drawBloom(bloom, time) {
       const age = time - bloom.time;
-      if (age < -.8 || age > 3.1) return;
+      if (age < -.8 || age > 4.55) return;
       const x = width * bloom.x;
       const y = Math.max(scale * .42, planetY + planetSize * bloom.y);
       if (age < 0) {
@@ -111,42 +150,56 @@
         star(px, py, 3.5);
         return;
       }
-      const willow = bloom.shape === "willow";
-      const radius = scale * (bloom.shape === "crown" ? 1.5 : willow ? 1.25 : 1);
-      const spread = t => radius * (1 - Math.exp(-2.55 * t));
-      const fall = t => radius * (willow ? .20 : .12) * t * t;
+      const brocade = bloom.shape === "brocade", palm = bloom.shape === "palm";
+      const curtain = brocade || palm || bloom.shape === "willow";
+      const radius = scale * (brocade ? 1.75 : bloom.shape === "crown" ? 1.30 : curtain ? 1.15 : .91);
+      const spread = t => radius * (1 - Math.exp(-(curtain ? 1.55 : 2.4) * t));
+      const fall = t => radius * (curtain ? .088 : .068) * t * t;
       const reach = spread(age), drop = fall(age);
-      const haloSize = 4 + radius * .43 * Math.min(age * 3, 1);
-      const halo = ctx.createRadialGradient(x, y, 0, x, y, haloSize);
-      halo.addColorStop(0, bloom.sparks[0].color + "90");
-      halo.addColorStop(1, bloom.sparks[0].color + "00");
-      ctx.globalAlpha = Math.max(0, 1 - age);
-      ctx.fillStyle = halo;
-      ctx.fillRect(x - haloSize, y - haloSize, 2 * haloSize, 2 * haloSize);
-      for (const [i, spark] of bloom.sparks.entries()) {
+      const tailTime = Math.max(0, age - (curtain ? 1.35 : .72));
+      const midTime = (tailTime + age) / 2;
+      const tailReach = spread(tailTime), midReach = spread(midTime);
+      const tailDrop = fall(tailTime), midDrop = fall(midTime);
+      const halo = (1.05 + age * .7) * radius;
+      ctx.globalAlpha = Math.max(0, .26 - age * .09);
+      ctx.drawImage(ember(bloom.sparks[1].color), x - halo / 2, y - halo / 2, halo, halo);
+      for (let i = 0; i < bloom.sparks.length; i++) {
+        const spark = bloom.sparks[i];
         if (age >= spark.life) continue;
-        const past = Math.max(0, age - (willow ? .85 : .44));
-        const middle = (past + age) / 2;
-        const tipX = x + spark.dx * reach, tipY = y + spark.dy * reach + drop;
-        const remaining = Math.min(1, (spark.life - age) / .8);
-        ctx.globalAlpha = remaining * (.84 + .15 * Math.sin(age * 9 + spark.phase));
-        ctx.strokeStyle = spark.color;
-        ctx.lineWidth = willow ? 1.65 : 1.9;
+        const curl = spark.bend + .06 * Math.sin(spark.phase);
+        const tipX = x + spark.dx * reach + curl * drop, tipY = y + spark.dy * reach + drop;
+        const midX = x + spark.dx * midReach + curl * midDrop, midY = y + spark.dy * midReach + midDrop;
+        const tailX = x + spark.dx * tailReach + curl * tailDrop, tailY = y + spark.dy * tailReach + tailDrop;
+        const fade = Math.min(1, (spark.life - age) / .95);
+        // A translucent outer stroke and a fine, hot center give each strand depth.
         ctx.beginPath();
-        ctx.moveTo(x + spark.dx * spread(past), y + spark.dy * spread(past) + fall(past));
-        ctx.quadraticCurveTo(x + spark.dx * spread(middle), y + spark.dy * spread(middle) + fall(middle), tipX, tipY);
+        ctx.moveTo(tailX, tailY);
+        ctx.quadraticCurveTo(2 * midX - (tailX + tipX) / 2, 2 * midY - (tailY + tipY) / 2, tipX, tipY);
+        ctx.globalAlpha = .14 * fade;
+        ctx.strokeStyle = spark.color;
+        ctx.lineWidth = palm ? 4.8 : 3.6;
         ctx.stroke();
-        ctx.fillStyle = i % 3 ? spark.color : "#fff7d4";
-        if (i % 5 === 0) {
-          const shimmer = .7 + .3 * Math.cos(age * 5 + spark.phase);
-          ctx.globalAlpha = remaining * .22;
-          ctx.beginPath();
-          ctx.arc(tipX, tipY, 4 * shimmer, 0, 2 * Math.PI);
-          ctx.fill();
-          ctx.globalAlpha = remaining;
-          star(tipX, tipY, 4.2 * shimmer);
+        ctx.globalAlpha = fade * (.58 + .14 * Math.sin(spark.phase + age * 4));
+        ctx.lineWidth = palm ? 1.85 : 1.15;
+        ctx.stroke();
+        const size = (i % 7 === 0 ? 10.5 : 5.8) * (.6 + .4 * fade);
+        ctx.globalAlpha = fade;
+        ctx.drawImage(ember(spark.color), tipX - size / 2, tipY - size / 2, size, size);
+        if (i % 6 === 0) {
+          ctx.fillStyle = "#fff4bf";
+          star(tipX, tipY, size * .39);
         }
-        else ctx.fillRect(tipX - .7, tipY - .7, 1.5, 1.5);
+        if (curtain && i % 2 === 0) {
+          // Sparks shed by the descending branches keep falling behind them.
+          ctx.globalAlpha = .8 * fade;
+          const dust = ember("#ffd383");
+          for (let j = 1; j <= 4; j++) {
+            const f = j / 5;
+            const px = tipX + (midX - tipX) * f + 2 * Math.sin(j + spark.phase);
+            const py = tipY + (midY - tipY) * f + f * f * Math.min(age, 2) * 14;
+            ctx.drawImage(dust, px - 2, py - 2, 4, 4);
+          }
+        }
       }
       ctx.globalAlpha = 1;
     }
@@ -204,7 +257,6 @@
     host.addEventListener("close", finish);
     if (inTown) motion.addEventListener("click", finish);
     host.classList.add("is-celebrating");
-    if (inTown) world.dispatchEvent(new CustomEvent("skyconcert", {detail: duration * 1000}));
     const start = performance.now();
     function draw(now) {
       const time = (now - start) / 1000;

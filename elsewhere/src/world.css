@@ -981,8 +981,8 @@ h1 {
 #world.is-celebrating #scenery::after {
   content: "";
   z-index: 0;
-  background: linear-gradient(178deg, #1a2a4bf7 0%, #29345ed9 21%, #6850749e 40%, #da90714a 61%, transparent 76%);
-  animation: festival-evening 16s both;
+  background: linear-gradient(178deg, #101a3bf9 0%, #28244ceb 21%, #674571b8 40%, #da90714a 61%, transparent 76%);
+  animation: festival-evening 23s both;
 }
 @keyframes festival-evening {
   0%, 100% { opacity: 0; }

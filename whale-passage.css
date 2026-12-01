@@ -187,7 +187,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: festival-twilight 7.7s both;
+  animation: festival-twilight 8.4s both;
 
   background: linear-gradient(172deg, #203151ec, #42547cbd 38%, #855c708c 70%, #edca942b);
 }
