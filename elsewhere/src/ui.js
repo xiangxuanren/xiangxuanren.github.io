@@ -102,10 +102,10 @@ function meet(a) {
     ["#809bba", "#75a79d", "#d8a580"][p.world % 3],
   );
   txt("origin", p.name + " · " + p.job);
-  txt("name", p.method);
+  txt("name", p.method || p.topic);
   txt("quote", "“" + p.quote + "”");
   txt("voice", p.voice);
-  txt("method", p.method);
+  txt("method", p.method || p.topic);
   txt("paperTitle", p.title);
   txt("detail", p.detail);
   txt(
@@ -261,12 +261,12 @@ function element(tag, cls, text) {
 for (const [i, p] of people.entries()) {
   const el = element("button", "resident"),
     img = element("img"),
-    label = element("span", "label", p.method);
+    label = element("span", "label", p.method || p.name);
   img.alt = "";
   img.draggable = false;
   el.setAttribute(
     "aria-label",
-    "Meet " + p.name + " — " + p.method + ", " + p.job,
+    "Meet " + p.name + (p.method ? " — " + p.method : "") + ", " + p.job,
   );
   el.append(img, label);
   $("cast").append(el);
@@ -277,13 +277,11 @@ for (const [i, p] of people.entries()) {
   thumb.src = art[p.key];
   const words = element("span"),
     name = element("b", "", p.name);
-  row.title = p.method;
-  row.setAttribute("aria-label", p.name + ", " + p.job + " — " + p.method);
-  words.append(
-    name,
-    element("em", "paper-short", p.method),
-    element("small", "", p.job),
-  );
+  row.title = p.title;
+  row.setAttribute("aria-label", p.name + ", " + p.job + (p.method ? " — " + p.method : ""));
+  words.append(name);
+  if (p.method) words.append(element("em", "paper-short", p.method));
+  words.append(element("small", "", p.job));
   row.append(thumb, words);
   $("entries").append(row);
   const a = {

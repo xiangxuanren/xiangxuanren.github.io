@@ -304,7 +304,7 @@ function highlight(key) {
     const on = key === a.p.key;
     a.el.classList.toggle("lit", on);
     a.row.classList.toggle("lit", on);
-    a.label.textContent = on ? a.p.name + " · " + a.p.job : a.p.method;
+    a.label.textContent = on ? a.p.name + " · " + a.p.job : (a.p.method || a.p.name);
   }
 }
 let portrait = false,
