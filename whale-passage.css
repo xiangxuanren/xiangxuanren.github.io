@@ -197,3 +197,16 @@
   13%, 76% { opacity: 1; }
 }
 .planet-card { position: relative; }
+#planet-welcome .landing-planet {
+  position: absolute;
+  inset: auto;
+  z-index: 6;
+  pointer-events: none;
+}
+#planet-welcome.is-landing .planet-card,
+#planet-welcome.is-landing #arrival-sky,
+#planet-welcome.is-landing::before,
+#planet-welcome.is-landing::backdrop {
+  animation: landing-reveal .65s both;
+}
+@keyframes landing-reveal { to { opacity: 0; } }

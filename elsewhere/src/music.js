@@ -84,7 +84,7 @@
     recording ??= loadRecording().catch(error => { recording = null; wanted = false; throw error; });
     Promise.all([recording, awake]).then(([decoded]) => {
       buffer = decoded;
-      openingUntil = performance.now() + 8500;
+      openingUntil = Math.max(openingUntil, performance.now() + 8500);
       playFor(4200);
     }).catch(() => {
       if (!recording) document.getElementById("live").textContent = "Music unavailable. Select the note to retry.";
@@ -105,6 +105,10 @@
     render();
   });
 
+  document.getElementById("world").addEventListener("skyconcert", event => {
+    openingUntil = performance.now() + event.detail;
+    playFor(event.detail);
+  });
   document.addEventListener("pointermove", () => playFor(1800), { passive: true });
   document.addEventListener("click", event => {
     if (!button.contains(event.target)) activity(4200);

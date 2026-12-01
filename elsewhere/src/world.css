@@ -969,3 +969,22 @@ h1 {
     top: 5px;
   }
 }
+
+#festival-sky, #world.is-celebrating #scenery::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#world.is-celebrating #scenery::after {
+  content: "";
+  z-index: 0;
+  background: linear-gradient(178deg, #1a2a4bf7 0%, #29345ed9 21%, #6850749e 40%, #da90714a 61%, transparent 76%);
+  animation: festival-evening 16s both;
+}
+@keyframes festival-evening {
+  0%, 100% { opacity: 0; }
+  8%, 87% { opacity: 1; }
+}
