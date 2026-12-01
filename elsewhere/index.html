@@ -45,6 +45,12 @@
         </button>
       </div>
       <div id="tools">
+        <button id="music" type="button" aria-label="Music" aria-pressed="false"
+          aria-describedby="musicHint" data-track="./music/mozart-k219.mp3"
+          title="Turn on music. Move to play. Mozart · K. 219."><span aria-hidden="true">♫</span></button>
+        <span id="musicHint" class="sr">Move, tap, or use the keyboard to play. Rest to let the music fade.
+          Mozart, Violin Concerto No. 5, K. 219. Ben Goldstein, violin, and Bendik Eide, piano.
+          Recording excerpt from the Al Goldstein collection, CC BY-SA 2.0.</span>
         <button id="motion" aria-label="Pause animation">Ⅱ</button>
       </div>
       <div class="notice">
@@ -128,6 +134,7 @@
     <script src="./src/stage.js"></script>
     <script src="./src/air-and-water.js"></script>
     <script src="./src/moving-day.js"></script>
+    <script src="./src/music.js"></script>
     <script src="./src/ui.js"></script>
   </body>
 </html>

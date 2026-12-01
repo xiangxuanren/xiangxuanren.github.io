@@ -484,9 +484,12 @@ h1 {
   pointer-events: none;
 }
 #tools {
+  display: flex;
+  gap: 4px;
   right: 13px;
   top: max(12px, env(safe-area-inset-top));
 }
+#music,
 #motion {
   min-width: 31px;
   min-height: 30px;
@@ -948,5 +951,21 @@ h1 {
   .copy .voice,
   .copy blockquote {
     font-size: 0.95rem;
+  }
+}
+
+#music {
+  color: #526062;
+  font-size: 17px;
+}
+#music[aria-pressed="true"] {
+  background: #315557;
+  color: #fff7dc;
+}
+@media (max-width: 760px) {
+  #tools {
+    flex-direction: column-reverse;
+    right: 5px;
+    top: 5px;
   }
 }
