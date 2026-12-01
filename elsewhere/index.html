@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#fbfaf7" />
     <title>The Republic of Elsewhere · Xiangxuan Ren</title>
     <link rel="stylesheet" href="./src/world.css" />
-    <link rel="stylesheet" href="../whale-passage.css?v=whale3" />
+    <link rel="stylesheet" href="../whale-passage.css?v=arrival4" />
   </head>
   <body>
     <aside id="register" aria-label="Town register">
@@ -120,14 +120,17 @@
       </div>
     </dialog>
     <dialog id="planet-welcome" aria-labelledby="planet-title" aria-describedby="planet-story">
-      <div class="planet-portrait" aria-hidden="true">
-        <div class="painted-planet"></div>
-        <img src="./art/sky-whale.webp" width="138" height="108" alt="">
+      <canvas id="arrival-sky" aria-hidden="true"></canvas>
+      <div class="planet-card">
+        <div class="planet-portrait" aria-hidden="true">
+          <div class="painted-planet"></div>
+          <img src="./art/sky-whale.webp" width="138" height="108" alt="">
+        </div>
+        <h2 id="planet-title">Planet <i>Elsewhere</i></h2>
+        <p id="planet-story">I gave each of my papers a name. They grew minds of their own.<br><br>
+          One whale took a whole town into the sky. Come hear the others’ stories.</p>
+        <form method="dialog"><button>Meet the neighbors</button></form>
       </div>
-      <h2 id="planet-title">Planet <i>Elsewhere</i></h2>
-      <p id="planet-story">I gave each of my papers a name. They grew minds of their own.<br><br>
-        One whale took a whole town into the sky. Come hear the others’ stories.</p>
-      <form method="dialog"><button>Meet the neighbors</button></form>
     </dialog>
     <script>
       if (location.hash === "#whale") {
@@ -148,6 +151,7 @@
     <script src="./src/stage.js"></script>
     <script src="./src/air-and-water.js"></script>
     <script src="./src/moving-day.js"></script>
+    <script src="./src/arrival-sky.js"></script>
     <script src="./src/music.js?v=whale3"></script>
     <script src="./src/ui.js"></script>
   </body>

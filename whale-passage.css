@@ -77,6 +77,31 @@
 @media print { .whale-passage { display: none; } }
 
 #planet-welcome {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+}
+#planet-welcome[open] { display: grid; place-items: center; }
+#arrival-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.planet-card {
+  box-sizing: border-box;
+  overflow: auto;
   width: min(31rem, calc(100vw - 2rem));
   max-height: 94dvh;
   padding: clamp(1.1rem, 4vh, 2.5rem) clamp(1.4rem, 5vw, 3rem);
@@ -141,7 +166,7 @@
   color: #fff9e9;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #planet-welcome[open] { animation: planet-arrives .6s ease-out both; }
+  #planet-welcome[open] .planet-card { animation: planet-arrives .6s ease-out; }
   #planet-welcome[open] .planet-portrait img { animation: whale-flies-in 1.35s ease-out both; }
 }
 @keyframes planet-arrives {
@@ -152,3 +177,23 @@
   from { opacity: 0; transform: translate(75%, 24%) rotate(8deg); }
   to { opacity: 1; transform: rotate(-8deg); }
 }
+
+.planet-portrait, #planet-title, #planet-story, .planet-card form {
+  position: relative;
+  z-index: 2;
+}
+#planet-welcome.is-celebrating::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: festival-twilight 7.7s both;
+
+  background: linear-gradient(172deg, #203151ec, #42547cbd 38%, #855c708c 70%, #edca942b);
+}
+
+@keyframes festival-twilight {
+  0%, 100% { opacity: 0; }
+  13%, 76% { opacity: 1; }
+}
+.planet-card { position: relative; }
