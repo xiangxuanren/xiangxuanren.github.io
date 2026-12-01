@@ -2,43 +2,43 @@
 const addresses = [
   {
     name: "Sun Orchard",
-    wish: "I want to pick breakfast from the sun.",
+    wish: "Grow breakfast for the town",
     color: "#eab134",
     symbol: "fruit",
     x: 0.23,
     y: 0.285,
-    tx: 0.24,
-    ty: 0.312,
-    ending: "The first orange rises like a little sun.",
+    tx: 0.32,
+    ty: 0.365,
+    ending: "Breakfast is ripe. Take a little sun.",
   },
   {
     name: "Moon Pier",
-    wish: "I want the moon to sleep in my spare room.",
+    wish: "Give the moon a bed",
     color: "#8892be",
     symbol: "moon",
     x: 0.86,
     y: 0.303,
     tx: 0.85,
     ty: 0.321,
-    ending: "A sleepy moon ties its boat to the front step.",
+    ending: "The moon is asleep. The tide can wait.",
   },
   {
     name: "Rain Library",
-    wish: "I want a roof where stories fall like rain.",
+    wish: "Catch the stories in the rain",
     color: "#589b9b",
     symbol: "book",
     x: 0.55,
     y: 0.223,
-    tx: 0.57,
-    ty: 0.21,
-    ending: "The rain comes down in books. The windows open.",
+    tx: 0.61,
+    ty: 0.182,
+    ending: "Every drop found a page. The library is open.",
   },
 ];
-const journeySeconds = 32;
-let journeyStart = -0.7,
-  addressIndex = 0,
+const journeySeconds = 18;
+let journeyStart = null,
+  addressIndex = 1,
   lastLine = "";
-const moments = [0, 0.13, 0.235, 0.36, 0.49, 0.59, 0.72, 0.86, 0.95];
+const moments = [0, 0.18, 0.29, 0.4, 0.57, 0.73, 0.88, 1];
 const missions = {
   getok: 0.56,
   litefusion: 0.09,
@@ -51,8 +51,7 @@ const missions = {
   veon: 0.86,
 };
 function progress() {
-  const p = (t - journeyStart) / journeySeconds;
-  return p - Math.floor(p);
+  return journeyStart === null ? 0 : bound((t - journeyStart) / journeySeconds);
 }
 function cueMission(key) {
   if (Object.hasOwn(missions, key))
@@ -82,7 +81,7 @@ function cloud(i) {
   };
 }
 function trip(p) {
-  const porch = at("litefusion", -0.02, 0.26),
+  const porch = at("litefusion", 0.49, 0.43),
     stone = at("sparseocc", 0.42, 0.35),
     bridge = at("dualattention", 0.38, 0.29),
     pool = at("agentworld", 0.12, 0.03);
@@ -307,7 +306,15 @@ function littleRoom(c, x, y, s, open) {
   c.save();
   c.translate(x, y);
   c.scale(s, s);
-  const color = addresses[addressIndex].color;
+  const color =
+    journeyStart === null ? "#ce7049" : addresses[addressIndex].color;
+  // A pool of lamplight keeps the same doorway visible on land and in the sky.
+  const lamp = c.createRadialGradient(0, -0.42, 0.16, 0, -0.42, 1.28);
+  lamp.addColorStop(0, "#fff2bda8");
+  lamp.addColorStop(0.55, "#ffe3a265");
+  lamp.addColorStop(1, "#fff3c100");
+  c.fillStyle = lamp;
+  c.fillRect(-1.3, -1.74, 2.6, 2.65);
   poly(
     c,
     [
@@ -351,8 +358,124 @@ function littleRoom(c, x, y, s, open) {
     ],
     color,
   );
+  // A folded side wall and an upturned eave echo the planes of Porch’s shell.
+  poly(
+    c,
+    [
+      [0.65, -0.78],
+      [0.88, -0.89],
+      [0.86, -0.14],
+      [0.65, -0.04],
+    ],
+    "#be946c",
+  );
+  poly(
+    c,
+    [
+      [-0.05, -1.31],
+      [0.17, -1.41],
+      [0.98, -0.91],
+      [0.84, -0.76],
+    ],
+    color,
+  );
+  poly(
+    c,
+    [
+      [0.17, -1.41],
+      [0.98, -0.91],
+      [0.84, -0.76],
+      [0.62, -0.92],
+    ],
+    "#584d642c",
+  );
+  poly(
+    c,
+    [
+      [0.4, -1.21],
+      [0.4, -1.53],
+      [0.54, -1.55],
+      [0.54, -1.1],
+    ],
+    "#b3684d",
+  );
+  poly(
+    c,
+    [
+      [0.37, -1.55],
+      [0.55, -1.6],
+      [0.6, -1.53],
+      [0.4, -1.48],
+    ],
+    "#675968",
+  );
+  for (let j = 0; j < 4; j++) {
+    const x = 0.12 + j * 0.16,
+      y = -1.26 + j * 0.105;
+    stroke(
+      c,
+      [
+        [x, y],
+        [x + 0.19, y - 0.078],
+      ],
+      "#ffe2a24d",
+      0.026,
+    );
+  }
+  stroke(
+    c,
+    [
+      [-0.82, -0.7],
+      [-0.6, -0.63],
+      [-0.05, -1.04],
+    ],
+    "#ffe3a4",
+    0.045,
+  );
+  stroke(
+    c,
+    [
+      [0.71, -0.51],
+      [0.81, -0.56],
+      [0.81, -0.34],
+      [0.71, -0.3],
+      [0.71, -0.51],
+    ],
+    "#6e7473",
+    0.03,
+  );
   mapleSeed(c, 0.03, -1.29, 0.17, t * 1.1);
-  arch(c, -0.24, -0.02, 0.47, 0.58, "#ad533d");
+  oval(c, 0, -0.3, 0.22, 0.28, "#ffcd63");
+  poly(
+    c,
+    [
+      [-0.21, -0.31],
+      [0.21, -0.31],
+      [0.21, -0.02],
+      [-0.21, -0.02],
+    ],
+    "#ffdb78",
+  );
+  arch(c, -0.25, -0.02, 0.5, 0.62, "#934d3e");
+  stroke(
+    c,
+    [
+      [-0.57, -0.65],
+      [-0.04, -1.05],
+      [0.54, -0.69],
+    ],
+    "#7f5d59",
+    0.033,
+  );
+  stroke(
+    c,
+    [
+      [-0.65, -0.05],
+      [0.65, -0.06],
+    ],
+    "#a76e49",
+    0.044,
+  );
   oval(c, 0.35, -0.54, 0.1, 0.12, "#77aeb3");
   if (open > 0.01) {
     poly(
@@ -366,137 +489,142 @@ function littleRoom(c, x, y, s, open) {
       color,
     );
   }
-  glyph(c, addresses[addressIndex].symbol, -0.02, -0.93, 0.16);
+  if (journeyStart !== null)
+    glyph(c, addresses[addressIndex].symbol, -0.02, -0.88, 0.16);
   c.restore();
 }
-function arrival(c, p, g) {
-  if (p < 0.844) return;
-  const kind = addresses[addressIndex].symbol,
-    r = Math.min(15, Math.max(6, width * 0.014)),
-    growth = step(p, 0.845, 0.94);
-  const x = g.destination.x,
-    y = g.destination.y;
+// For two beats the house leaves a wet brushstroke. Its tip follows the actual handoffs.
+function paintPassage(c, p, size) {
+  if (p <= 0.18 || p >= 0.92) return;
+  const points = [];
+  for (let j = 0; j <= 14; j++) {
+    const q = trip(Math.max(0.18, p - (1 - j / 14) * 0.052)).room;
+    points.push([q.x, q.y + 0.07 * size]);
+  }
   c.save();
-  c.globalAlpha = windowOf(p, 0.844, 0.87, 0.982, 1);
-  if (kind === "fruit") {
-    for (let j = 0; j < 5; j++) {
-      const h = bound(growth * 1.45 - j * 0.085),
-        a = -2.83 + j * 0.525;
-      const tip = {
-        x: x + Math.cos(a) * r * (1.1 + h * 2.55),
-        y: y + Math.sin(a) * r * (1.2 + h * 2.7),
-      };
-      stroke(
-        c,
-        [
-          [x, y],
-          [x + Math.cos(a) * r * 0.75, y - r * 0.85],
-          [tip.x, tip.y],
-        ],
-        "#849465",
-        Math.max(0.8, r * 0.11),
-      );
-      glyph(c, kind, tip.x, tip.y, r * 0.52 * h);
-    }
-  } else if (kind === "moon") {
-    const dx = (1 - growth) * r * 4,
-      mx = x + r * 2.85 + dx,
-      my = y - r * (0.23 + 0.09 * Math.sin(t * 1.6));
-    stroke(
-      c,
-      [
-        [x + r * 0.45, y],
-        [mx - r * 0.68, my + r * 0.67],
-        [mx, my + r * 0.22],
-      ],
-      "#99794d",
-      1,
-    );
-    c.fillStyle = "#4a648e";
-    c.beginPath();
-    c.moveTo(mx - r * 1.35, my + r * 0.3);
-    c.quadraticCurveTo(mx, my + r * 1.8, mx + r * 1.3, my + r * 0.16);
-    c.closePath();
-    c.fill();
-    glyph(c, "moon", mx, my - r * 0.38, r * 0.96);
-    oval(c, mx + r * 1.4, my + r * 0.78, r * 0.71, r * 0.05, "#9db7bb");
-  } else {
-    const shelfY = y + r * 0.42;
-    stroke(
-      c,
-      [
-        [x - r * 2.5, shelfY],
-        [x + r * 2.5, shelfY],
-      ],
-      "#7c755b",
-      Math.max(1, r * 0.16),
-    );
-    for (let j = 0; j < 7; j++) {
-      const u = bound(growth * 1.85 - j * 0.12),
-        bx = x + (j - 3) * r * 0.64 + Math.sin(u * Math.PI * 2 + j) * r * 0.3,
-        by = shelfY - r * 0.3 - (1 - u) * r * (4 + (j % 3));
-      glyph(c, "book", bx, by, r * (0.36 + u * 0.09));
-    }
+  c.globalAlpha = 0.55 * windowOf(p, 0.18, 0.2, 0.88, 0.92);
+  stroke(c, points, "#a6704a", size * 0.16);
+  stroke(c, points, "#ffe6a2", size * 0.09);
+  for (let j = 1; j < 12; j += 4) {
+    const [x, y] = points[j];
+    oval(c, x, y, 1.5, 1.5, "#fff5cc");
   }
   c.restore();
 }
+
 function storyOver(c, p, g) {
-  const d = addresses[addressIndex],
-    s = Math.max(12, Math.min(33, width * 0.029)),
-    size =
-      s * (0.18 + 0.82 * step(p, 0.14, 0.19)) * (1 - 0.22 * step(p, 0.6, 0.72));
-  c.save();
-  c.globalAlpha = windowOf(p, 0.139, 0.163, 0.974, 1);
-  littleRoom(c, g.room.x, g.room.y, size, step(p, 0.84, 0.93));
-  c.restore();
-  seedFlight(c, p, g, s);
-  arrival(c, p, g);
-  const lines = [
-    "Hmm found a seed that falls up.",
-    "It lands on Porch. Out pops a spare room.",
-    "Pip lays stones only where the room will step.",
-    "Shuttle ties the last two stones together.",
-    "Prism lets the fish go first. The harbor clears.",
-    "Isle looks for the cloud that fits the wish.",
-    "Next stop, " + d.name + ". All rooms aboard!",
-    "Welcome home, " + d.name + ".",
+  const d = addresses[addressIndex];
+  const size = Math.max(17, Math.min(38, width * 0.045));
+  const arrived = p >= 1;
+  const idle = journeyStart === null;
+  const landing = step(p, 0.865, 1);
+  if (p > 0 && p < 1) {
+    // A broad, translucent wash quiets the busy painting around the handoff.
+    c.save();
+    c.globalAlpha = windowOf(p, 0, 0.12, 0.87, 1);
+    const light = c.createRadialGradient(
+      g.room.x,
+      g.room.y,
+      size,
+      g.room.x,
+      g.room.y,
+      Math.max(width, height) * 0.62,
+    );
+    light.addColorStop(0, "#ffedba00");
+    light.addColorStop(0.4, "#46516a0a");
+    light.addColorStop(1, "#333b652d");
+    c.fillStyle = light;
+    c.fillRect(0, 0, width, height);
+    c.restore();
+  }
+  paintPassage(c, p, size);
+  if (!idle) seedFlight(c, p, g, size);
+  if (landing > 0) wishPages(c, g.destination, size, landing);
+  littleRoom(c, g.room.x, g.room.y, size * (1 - 0.22 * landing), landing);
+  if (landing > 0) wishScene(c, d.symbol, g.destination, size, landing, t);
+
+  const box = $("addresses");
+  box.hidden = !idle && !arrived;
+  if (!box.hidden) {
+    // Clamp the label, while leaving its doorway target at the actual painted door.
+    box.style.setProperty("--door-x", g.room.x + "px");
+    box.style.left = g.room.x + "px";
+    box.style.setProperty("--right-space", width - g.room.x + "px");
+    box.style.top = g.room.y + size * 0.15 + "px";
+  }
+  $("replay").hidden = idle;
+  const ferryLine = skyFerry.draw(c, g);
+  const phases = [
+    "Porch opens the little room. In goes your wish.",
+    "Pip lays stones under its feet.",
+    "Shuttle weaves a bridge to the water.",
+    "Prism clears a path through the harbor.",
+    "Isle dives to pick up the house.",
+    "All aboard for " + d.name + "!",
+    "The front door opens…",
     d.ending,
   ];
-  let index = 0;
-  while (index + 1 < moments.length && moments[index + 1] <= p) index++;
-  const ferryLine = skyFerry.draw(c, g);
-  const line = ferryLine || lines[index];
+  let beat = moments.length - 1;
+  while (beat > 0 && p < moments[beat]) beat--;
+  const line =
+    ferryLine ||
+    (idle ? "Porch built a spare room. Who needs it?" : phases[beat]);
   if (line !== lastLine) {
-    document.querySelector(".festival-line strong").textContent = ferryLine ? "Sky ferry" : "Moving Day";
+    document.querySelector(".festival-line strong").textContent = ferryLine
+      ? "Sky ferry"
+      : idle
+        ? "The spare room"
+        : arrived
+          ? d.name
+          : d.wish;
     $("news").textContent = line;
     lastLine = line;
   }
+  const label = arrived ? "Make another wish" : "Make a wish";
+  if ($("addressBtn").textContent !== label)
+    $("addressBtn").textContent = label;
 }
 function initAddresses() {
   const dialog = $("address"),
     button = $("addressBtn");
-  addresses.forEach((d, i) => {
+  for (const i of [1, 0, 2]) {
+    const d = addresses[i];
     const ticket = document.createElement("button");
     ticket.className = "ticket";
-    ticket.style.setProperty("--paint", d.color);
-    const seal = document.createElement("i"),
-      info = document.createElement("span"),
+    const seal = document.createElement("canvas");
+    seal.width = 156;
+    seal.height = 112;
+    seal.setAttribute("aria-hidden", "true");
+    const ink = seal.getContext("2d");
+    ink.scale(2, 2);
+    const center = { x: 48, y: 43 };
+    wishPages(ink, center, 16, 1);
+    wishScene(ink, d.symbol, center, 16, 1, 0);
+    const info = document.createElement("span"),
       name = document.createElement("strong"),
-      wish = document.createElement("small");
-    name.textContent = d.name;
-    wish.textContent = d.wish;
-    info.append(name, wish);
+      stop = document.createElement("small");
+    name.textContent = d.wish;
+    stop.textContent = d.name;
+    info.append(name, stop);
     ticket.append(seal, info);
     ticket.onclick = () => {
+      skyFerry.clearStillArrival();
       addressIndex = i;
-      journeyStart = t;
+      journeyStart = paused ? t - journeySeconds : t;
       lastLine = "";
       dialog.close();
       render();
+      $("live").textContent = paused
+        ? d.ending
+        : d.wish + ". The house is on its way.";
     };
     $("tickets").append(ticket);
-  });
+  }
   button.onclick = () => dialog.showModal();
   dialog.querySelector(".close").onclick = () => dialog.close();
-  dialog.addEventListener("close", () => button.focus());
+  dialog.addEventListener("close", () => {
+    (button.closest("[hidden]") ? $("replay") : button).focus({
+      preventScroll: true,
+    });
+  });
 }

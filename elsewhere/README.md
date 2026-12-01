@@ -1,6 +1,6 @@
 # The Republic of Elsewhere
 
-An interactive paper town for Xiangxuan Ren’s research. On Moving Day a small house chooses a new address. Pick a wish, follow the move, or select any of the seventeen residents to read its paper.
+An interactive paper town for Xiangxuan Ren’s research. Porch has built one spare room. Choose a wish at the doorstep and follow the neighbors as they carry it to its cloud. The room opens like a book and keeps the chosen ending on screen. Select any of the seventeen residents to read its paper.
 
 ## Publish on GitHub Pages
 
@@ -17,7 +17,7 @@ From this folder run `python3 -m http.server 8000` and visit `http://localhost:8
 - `index.html` and `src/world.css` contain the page layout, welcome banner, resident register, and reading panels.
 - `src/residents.js` contains the paper titles, short names, authors, external links, character profiles, and relative artwork paths. Keep a resident’s key stable when changing its name or picture.
 - `src/air-and-water.js` moves the painted clouds, foliage, waterfall, and river. The pennants and airborne residents respond to the same wind. The original painting also serves browsers without WebGL.
-- `src/moving-day.js` defines the three address wishes, destinations, timing, and animated guest room.
+- `src/moving-day.js` defines the three address wishes, destinations, timing, and animated guest room. `src/wish-scenes.js` paints the wish tickets and the three pop-up endings.
 - `src/stage.js` places the residents and draws their work. `src/puppets.js` articulates the paintings. `src/sketchbook.js` draws the shared garden and interactive paper illustrations.
 - `src/ui.js` connects the register, dialogues, address picker and motion controls. The pause button supports stepping through the story one moment at a time.
 - `art/` contains the bundled illustrations. All runtime resources ship with the site.

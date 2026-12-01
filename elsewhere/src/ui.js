@@ -236,7 +236,7 @@ function motion() {
   $("replay").textContent = paused ? "›" : "↺";
   $("replay").setAttribute(
     "aria-label",
-    paused ? "Next story moment" : "Replay Moving Day",
+    paused ? "Next story moment" : "Replay the wish",
   );
   txt("motion", paused ? "▶" : "Ⅱ");
   $("motion").setAttribute(

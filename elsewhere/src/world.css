@@ -1051,3 +1051,47 @@ h1 {
   width: 100%; height: auto; display: block; margin: 0 0 12px;
   border-radius: 46% 46% 3px 3px / 10% 10% 3px 3px;
 }
+
+/* The wish is pinned to the doorstep, even on the narrow painting. */
+#addresses {
+  right: auto;
+  bottom: auto;
+  width: max-content;
+  transform: translateX(clamp(calc(4px - var(--door-x)), -50%, calc(var(--right-space) - 100% - 4px)));
+}
+#addressBtn {
+  position: relative;
+  padding: 5px 11px 6px;
+  color: #513c35;
+  background: #fff5d7;
+  border: 1px solid #ac835d;
+  border-radius: 45% 6% 38% 7% / 10% 35% 12% 28%;
+  box-shadow: 0 2px 0 #795d5145;
+  font: italic 15px/1.15 Georgia, serif;
+  white-space: nowrap;
+}
+#addressBtn::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: calc(clamp(calc(100% + 4px - var(--right-space)), 50%, calc(var(--door-x) - 4px)) - 22px);
+  width: 44px;
+  height: clamp(33px, 5vw, 50px);
+}
+#addressBtn:is(:hover,:focus-visible) { background: #ffeba9; }
+#world .notice { max-width: calc(100% - 26px); }
+#replay { pointer-events: auto; min-width: 27px; min-height: 27px; }
+#address { width: min(405px, 93vw); background: #fbf4df; color: #374b4f; }
+#address .panel { padding: 30px clamp(17px, 5vw, 28px) 18px; }
+#address h2 { font: normal clamp(26px, 5vw, 33px)/1.1 Georgia,serif; margin: 7px 0; }
+#address p { font: 16px/1.4 Georgia,serif; margin: 8px 0 16px; }
+#tickets { gap: 0; }
+.ticket { grid-template-columns: 78px 1fr; gap: 8px; padding: 5px 2px; color: #32494a; }
+.ticket canvas { width: 78px; height: 56px; }
+.ticket small { margin-top: 3px; font: italic 14px Georgia,serif; color: #765a41; }
+.ticket:is(:hover,:focus-visible) { background: #f4e8cd; }
+@media (max-width:760px) {
+  #addressBtn { font-size: 13px; padding: 4px 8px; }
+}
+
+#world .notice { font-size: clamp(13px, 1.1vw, 16px); }

@@ -352,5 +352,5 @@ const skyFerry = (() => {
       }),
   );
   chart.addEventListener("close", () => dock.focus({ preventScroll: true }));
-  return { draw };
+  return { draw, clearStillArrival() { stillArrival = ""; } };
 })();

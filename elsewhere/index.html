@@ -8,7 +8,7 @@
     />
     <meta name="theme-color" content="#fbfaf7" />
     <title>The Republic of Elsewhere · Xiangxuan Ren</title>
-    <link rel="stylesheet" href="./src/world.css?v=skyferry1" />
+    <link rel="stylesheet" href="./src/world.css?v=wishroom1" />
     <link rel="stylesheet" href="../whale-passage.css?v=concerto7" />
   </head>
   <body>
@@ -26,7 +26,7 @@
       </div>
       <button id="dreamBtn">The common garden</button>
     </aside>
-    <main id="world" aria-label="Moving Day in Elsewhere">
+    <main id="world" aria-label="Elsewhere and its spare room">
       <div id="scenery"></div>
       <canvas id="life" aria-hidden="true"></canvas>
       <canvas id="festival-sky" aria-hidden="true" hidden></canvas>
@@ -37,7 +37,7 @@
       <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
       <div id="addresses">
         <button id="addressBtn" aria-haspopup="dialog">
-          Choose an address
+          Make a wish
         </button>
       </div>
       <div id="tools">
@@ -51,9 +51,9 @@
       </div>
       <div class="notice">
         <div class="festival-line">
-          <strong>Moving Day</strong><span id="news"></span>
+          <strong>The spare room</strong><span id="news" role="status">Porch built a spare room. Who needs it?</span>
         </div>
-        <button id="replay" aria-label="Replay Moving Day">↺</button>
+        <button id="replay" hidden aria-label="Replay the wish">↺</button>
       </div>
     </main>
     <dialog id="ferry-chart" aria-labelledby="ferry-title" aria-describedby="ferry-question">
@@ -70,9 +70,8 @@
     <dialog id="address" aria-labelledby="addressTitle">
       <button class="close" aria-label="Close">×</button>
       <div class="panel">
-        <small>Moving Day</small>
-        <h2 id="addressTitle">Where shall we live?</h2>
-        <p>Choose a wish. Isle will find its cloud.</p>
+        <h2 id="addressTitle">Who needs a little room?</h2>
+        <p>Pick a wish. The neighbors will take it from here.</p>
         <div id="tickets"></div>
       </div>
     </dialog>
@@ -143,7 +142,7 @@
         </div>
         <h2 id="planet-title">Planet <i>Elsewhere</i></h2>
         <p id="planet-story">I gave each of my papers a name. They grew minds of their own.<br><br>
-          One whale took a whole town into the sky. Come hear the others’ stories.</p>
+          Porch built a spare room. Even the moon is welcome to stay.</p>
         <form method="dialog"><button>Meet the neighbors</button></form>
       </div>
     </dialog>
@@ -153,7 +152,7 @@
         if (welcome.showModal) {
           welcome.showModal();
           welcome.addEventListener("close", () => {
-            document.querySelector("#entries button")?.focus({ preventScroll: true });
+            document.getElementById("addressBtn")?.focus({ preventScroll: true });
           }, { once: true });
         }
         history.replaceState(history.state, "", location.pathname + location.search);
@@ -165,10 +164,11 @@
     <script src="./src/puppets.js"></script>
     <script src="./src/stage.js?v=skyferry1"></script>
     <script src="./src/air-and-water.js"></script>
-    <script src="./src/moving-day.js?v=skyferry1"></script>
+    <script src="./src/wish-scenes.js"></script>
+    <script src="./src/moving-day.js?v=wishroom1"></script>
     <script src="./src/music.js?v=concerto7"></script>
     <script src="./src/arrival-sky.js?v=concerto7"></script>
-    <script src="./src/sky-ferry.js"></script>
-    <script src="./src/ui.js"></script>
+    <script src="./src/sky-ferry.js?v=wishroom1"></script>
+    <script src="./src/ui.js?v=wishroom1"></script>
   </body>
 </html>
