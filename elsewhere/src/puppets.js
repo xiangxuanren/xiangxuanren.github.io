@@ -1,5 +1,6 @@
 // Puppet coordinates are fractions of the original painted sheet. Each joint moves only
 // its patch of pigment. Motion phases include time to reach, hold an object, and release it.
+const residentRig = {};
 const puppetStage = (() => {
   const cache = new WeakMap();
   const turn = Math.PI * 2;
@@ -190,6 +191,7 @@ const puppetStage = (() => {
 
   // Articulate the paint on a coarse inverse deformation grid. Sampling the resulting
   // sheet once leaves no seams along joints, even on the transparent edges of wings.
+  Object.assign(residentRig, {rigs, channels});
   const margin = 0.14,
     cells = 20,
     nodes = cells + 1;

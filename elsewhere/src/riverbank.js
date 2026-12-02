@@ -16,6 +16,7 @@ const riverbank = (() => {
     seat.querySelector("span").textContent = on ? "Stand up" : "Sit awhile";
   }
   seat.onclick = () => {
+    if(!seated){townDay.yieldStage();if(skyFerry.sailing)skyFerry.returnToDock();}
     sit(!seated);
     if (seated) {
       if (paused) elapsed = stills[0];
@@ -39,7 +40,7 @@ const riverbank = (() => {
     const fade = paused ? 1 : dt;
     presence = bound(presence + (busy ? -fade : fade));
     if (busy && seated) sit(false);
-    seat.hidden = busy;
+    seat.hidden = busy && !townDay.automaticWish && !skyFerry.sailing;
     next.hidden = !seated || !paused;
     if (!busy && !$("planet-welcome")?.open) {
       elapsed =
@@ -464,6 +465,7 @@ const riverbank = (() => {
     paint,
     remark,
     restingSwallow,
+    get seated(){return seated;},
     leave() {
       if (seated) sit(false);
     },

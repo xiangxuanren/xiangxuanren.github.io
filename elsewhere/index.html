@@ -8,12 +8,13 @@
     />
     <meta name="theme-color" content="#fbfaf7" />
     <title>The Republic of Elsewhere · Xiangxuan Ren</title>
-    <link rel="stylesheet" href="./src/world.css?v=riverbank1" />
-    <link rel="stylesheet" href="../whale-passage.css?v=concerto7" />
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./src/world.css?v=d3a5d9ea24" />
   </head>
   <body>
+    <button type="button" id="register-toggle" aria-expanded="false" aria-controls="register">Town register</button>
     <aside id="register" aria-label="Town register">
-      <a class="brand" href="../index.html">Xiangxuan Ren</a>
+      <a class="brand" href="https://xiangxuanren.github.io/">Xiangxuan Ren</a>
       <h1>The Republic of <i>Elsewhere</i></h1>
       <div class="ruled">
         <h2>Town register</h2>
@@ -27,23 +28,33 @@
       <button id="dreamBtn">The common garden</button>
     </aside>
     <main id="world" aria-label="Elsewhere and its spare room">
-      <div id="scenery"></div>
-      <canvas id="life" aria-hidden="true"></canvas>
-      <canvas id="festival-sky" aria-hidden="true" hidden></canvas>
-      <div id="cast"></div>
-      <button id="ferry-dock" aria-label="Board the sky ferry" aria-haspopup="dialog">
-        <canvas width="120" height="80" aria-hidden="true"></canvas><span>Sky ferry</span>
-      </button>
-      <button id="river-seat" aria-pressed="false"><span>Sit awhile</span></button>
-      <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
-      <div id="addresses">
-        <button id="addressBtn" aria-haspopup="dialog">
-          Make a wish
+      <div id="paper-stage">
+        <div id="scenery"></div>
+        <canvas id="three-world" aria-hidden="true" hidden></canvas>
+        <canvas id="life" aria-hidden="true"></canvas>
+        <canvas id="festival-sky" aria-hidden="true" hidden></canvas>
+        <div id="cast"></div>
+        <button id="ferry-dock" aria-label="Board the sky ferry" aria-haspopup="dialog">
+          <canvas width="120" height="80" aria-hidden="true"></canvas><span>Sky ferry</span>
         </button>
+        <button id="river-seat" aria-pressed="false"><span>Sit awhile</span></button>
+        <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
+        <div id="addresses">
+          <button id="addressBtn" aria-haspopup="dialog">
+            Make a wish
+          </button>
+        </div>
       </div>
+      <nav id="view-dial" aria-label="Island viewpoints" hidden>
+        <button type="button" id="look-back" aria-label="Previous viewpoint" title="Previous viewpoint">‹</button>
+        <span id="bearing-name" aria-live="polite">Harbour</span>
+        <button type="button" id="look-around" aria-label="Next viewpoint" title="Next viewpoint">›</button>
+      </nav>
       <div id="tools">
+
+        <button id="sky-concert" type="button" aria-label="Replay the sky concert" title="Replay the sky concert"><span aria-hidden="true">✧</span></button>
         <button id="music" type="button" aria-label="Music" aria-pressed="false"
-          aria-describedby="musicHint" data-track="./music/mozart-k219.mp3?v=concerto7"
+          aria-describedby="musicHint" data-track="./music/mozart-k219.mp3?v=6f09f9a88f"
           title="Music · Mozart, K. 219."><span aria-hidden="true">♫</span></button>
         <span id="musicHint" class="sr">The music plays on a loop. Select the note to mute or resume.
           Mozart, Violin Concerto No. 5, K. 219. Ben Goldstein, violin, and Bendik Eide, piano.
@@ -81,6 +92,9 @@
       <button class="close" aria-label="Close">×</button>
       <div class="profile">
         <div class="portrait" id="portrait">
+          <canvas id="painted-portrait" aria-hidden="true" hidden></canvas>
+          <canvas id="model-portrait" aria-hidden="true" hidden></canvas>
+          <button id="turn-resident" type="button" hidden>Turn around ↻</button>
           <img id="figure" alt="" /><i id="letter" aria-hidden="true">▤</i>
         </div>
         <div class="copy">
@@ -89,19 +103,15 @@
           <p class="voice" id="voice"></p>
           <blockquote id="quote"></blockquote>
 
-          <div class="buttons">
-            <button id="offer" class="primary">Open paper</button
-            ><button id="borrow">Try the idea</button>
-          </div>
+
         </div>
       </div>
       <section hidden class="sheet" id="paper">
-        <small id="method"></small>
+        <small id="venue"></small>
         <h3 id="paperTitle"></h3>
+        <div class="links" id="sources"></div>
         <p id="detail"></p>
         <p id="authors"></p>
-        <p id="venue"></p>
-        <div class="links" id="sources"></div>
       </section>
       <section hidden class="sheet" id="reading">
         <small>The same two flowers</small>
@@ -118,6 +128,7 @@
         <p id="note"></p>
       </section>
       <div class="foot">
+        <button id="borrow" aria-controls="reading" aria-expanded="false">Try the idea</button>
         <button id="mission"></button><button id="next"></button>
       </div>
       <p class="result" id="result" hidden></p>
@@ -135,43 +146,33 @@
         <button id="helpNext" class="primary">Visit a dreamwright</button>
       </div>
     </dialog>
-    <dialog id="planet-welcome" aria-labelledby="planet-title" aria-describedby="planet-story">
-      <canvas id="arrival-sky" aria-hidden="true"></canvas>
-      <div class="planet-card">
-        <div class="planet-portrait" aria-hidden="true">
-          <div class="painted-planet"></div>
-          <img src="./art/sky-whale.webp" width="138" height="108" alt="">
-        </div>
-        <h2 id="planet-title">Planet <i>Elsewhere</i></h2>
-        <p id="planet-story">I gave each of my papers a name. They grew minds of their own.<br><br>
-          Porch built a spare room. Even the moon is welcome to stay.</p>
-        <form method="dialog"><button>Meet the neighbors</button></form>
-      </div>
-    </dialog>
-    <script>
-      if (location.hash === "#whale") {
-        const welcome = document.getElementById("planet-welcome");
-        if (welcome.showModal) {
-          welcome.showModal();
-          welcome.addEventListener("close", () => {
-            document.getElementById("addressBtn")?.focus({ preventScroll: true });
-          }, { once: true });
-        }
-        history.replaceState(history.state, "", location.pathname + location.search);
-      }
-    </script>
     <div id="live" role="status" class="sr"></div>
-    <script src="./src/residents.js"></script>
-    <script src="./src/sketchbook.js"></script>
-    <script src="./src/puppets.js"></script>
-    <script src="./src/stage.js?v=riverbank1"></script>
-    <script src="./src/air-and-water.js"></script>
-    <script src="./src/wish-scenes.js"></script>
-    <script src="./src/moving-day.js?v=riverbank1"></script>
-    <script src="./src/music.js?v=concerto7"></script>
-    <script src="./src/arrival-sky.js?v=concerto7"></script>
-    <script src="./src/sky-ferry.js?v=riverbank1"></script>
-    <script src="./src/riverbank.js"></script>
-    <script src="./src/ui.js?v=riverbank1"></script>
+    <script src="./src/residents.js?v=ce075b8f74"></script>
+    <script src="./src/sketchbook.js?v=e507642dc2"></script>
+    <script src="./src/puppets.js?v=51508bbfd8"></script>
+    <script src="./src/stage.js?v=dee1898b39"></script>
+    <script src="./src/paper-stage.js?v=7a315e8985"></script>
+    <script src="./src/air-and-water.js?v=4330bc39a5"></script>
+    <script src="./src/wish-scenes.js?v=340bc09132"></script>
+    <script src="./src/moving-day.js?v=2d60bf6b5a"></script>
+    <script src="./src/music.js?v=a14a92d549"></script>
+    <script src="./src/arrival-sky.js?v=090913b659"></script>
+    <script src="./src/sky-ferry.js?v=2ace96fae4"></script>
+    <script src="./src/riverbank.js?v=a882875f02"></script>
+    <script src="./vendor/three.min.js?v=170c6789f4"></script>
+    <script src="./src/porch-sculpture.js?v=134e00a2c9"></script>
+    <script src="./src/resident-workshop.js?v=a66af40cbe"></script>
+    <script src="./src/solid-residents.js?v=f25fce9281"></script>
+    <script src="./src/solid-props.js?v=417e8a1b5b"></script>
+    <script src="./src/panorama-land.js?v=88b60a3f3e"></script>
+    <script src="./src/island-gardens.js?v=1f83f859bc"></script>
+    <script src="./src/panorama-air.js?v=487212c66b"></script>
+    <script src="./src/town-craft.js?v=d492661f54"></script>
+    <script src="./src/portrait-work.js?v=b8dda35aaf"></script>
+    <script src="./src/island-craft.js?v=cbad066d20"></script>
+    <script src="./src/island-shore.js?v=b679bd3340"></script>
+    <script src="./src/island-village.js?v=4d415a0705"></script>
+    <script src="./src/solid-world.js?v=75e06528e2"></script>
+    <script src="./src/ui.js?v=0e19f373a8"></script>
   </body>
 </html>

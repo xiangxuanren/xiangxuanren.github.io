@@ -39,14 +39,21 @@ function paintedWeather() {
     `
     precision mediump float;
     varying vec2 uv;
-    uniform sampler2D pigment;
+    uniform sampler2D pigment, relief;
+    uniform vec2 viewOffset;
     uniform float clock, tall;
     float patch(vec2 at,vec2 radius){
       vec2 d=(uv-at)/radius;
       return 1.-smoothstep(.26,1.,dot(d,d));
     }
     void main(){
-      float x=uv.x, y=uv.y, a=clock*.88-x*5.4;
+      // Close paper stays registered to the actors. Reproject the deeper set
+      // through its measured height; the second sample refines steep cut edges.
+      float z=texture2D(relief,uv).r;
+      vec2 pos=clamp(uv+viewOffset*(0.63-z),0.,1.);
+      z=texture2D(relief,pos).r;
+      pos=clamp(uv+viewOffset*(0.63-z),0.,1.);
+      float x=pos.x, y=pos.y, a=clock*.88-x*5.4;
       float wind=.7*sin(a)+.3*sin(a*1.9+.8);
       float clouds=patch(mix(vec2(.16,.20),vec2(.17,.28),tall),vec2(.21,.105))
                   +patch(mix(vec2(.46,.15),vec2(.39,.16),tall),vec2(.22,.12))
@@ -61,7 +68,7 @@ function paintedWeather() {
       offset+=vec2(wind*.005,wind*.0018)*leaves;
       offset+=vec2(.0014*sin(y*77.-clock*2.7),.004*sin(y*83.-clock*4.1))*fall;
       offset+=vec2(.0038*sin(y*135.-clock*1.9),.0019*sin(x*49.+clock*1.65))*pool;
-      gl_FragColor=texture2D(pigment,clamp(uv-offset,0.,1.));
+      gl_FragColor=texture2D(pigment,clamp(pos-offset,0.,1.));
     }`,
   );
   gl.linkProgram(program);
@@ -79,12 +86,26 @@ function paintedWeather() {
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const clockLoc = gl.getUniformLocation(program, "clock"),
     tallLoc = gl.getUniformLocation(program, "tall");
-  const texture = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, texture);
-  for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
-    gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
-  for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
-    gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
+  const viewLoc = gl.getUniformLocation(program, "viewOffset");
+  const textures = ["pigment", "relief"].map((name, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i);
+    const texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.uniform1i(gl.getUniformLocation(program, name), i);
+    for (const key of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+      gl.texParameteri(gl.TEXTURE_2D, key, gl.LINEAR);
+    for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+      gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
+    return texture;
+  });
+  function picture(url) {
+    return new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = url;
+    });
+  }
   let request = "",
     ready = false;
   $("scenery").append(canvas);
@@ -98,25 +119,16 @@ function paintedWeather() {
       request = name;
       ready = false;
       canvas.hidden = true;
-      const picture = new Image();
-      picture.onload = () => {
-        if (request !== name) return;
-        try {
-          gl.texImage2D(
-            gl.TEXTURE_2D,
-            0,
-            gl.RGB,
-            gl.RGB,
-            gl.UNSIGNED_BYTE,
-            picture,
-          );
-        } catch {
-          return;
-        }
+      Promise.all([picture(art[name]), picture(art[name + "-depth"])]).then(images => {
+        if (request !== name || gl.isContextLost()) return;
+        images.forEach((image, i) => {
+          gl.activeTexture(gl.TEXTURE0 + i);
+          gl.bindTexture(gl.TEXTURE_2D, textures[i]);
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+        });
         ready = true;
         paint();
-      };
-      picture.src = art[name];
+      }).catch(() => { /* The full relief painting is already visible in CSS. */ });
     }
     if (!ready) return;
     const scale = Math.min(devicePixelRatio || 1, 1.35, 1800 / width);
@@ -127,6 +139,7 @@ function paintedWeather() {
       canvas.height = h;
       gl.viewport(0, 0, w, h);
     }
+    gl.uniform2f(viewLoc, paperStage.x * Math.min(0.012, 12 / width), paperStage.y * Math.min(0.009, 7 / height));
     gl.uniform1f(clockLoc, t % 600);
     gl.uniform1f(tallLoc, portrait ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

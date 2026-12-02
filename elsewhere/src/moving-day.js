@@ -57,6 +57,39 @@ function cueMission(key) {
   if (Object.hasOwn(missions, key))
     journeyStart = t - missions[key] * journeySeconds;
 }
+// Big shared gestures have rests between them. They use the same routes as a
+// visitor's wish or ferry trip, so the residents always act on the visible room.
+const townDay = (() => {
+  let nextAt=3.8, ferryNext=true, guide=0, destination=0;
+  let automaticWish=false, visitorHasAddress=false;
+  function wish(index, chosen){
+    skyFerry.clearStillArrival();riverbank.leave();
+    if(skyFerry.sailing)skyFerry.returnToDock();
+    addressIndex=index;automaticWish=!chosen;
+    if(chosen)visitorHasAddress=true;
+    journeyStart=paused?t-journeySeconds:t;lastLine="";
+  }
+  function yieldStage(){
+    if(automaticWish&&progress()<1){journeyStart=null;automaticWish=false;lastLine="";}
+    nextAt=t+22;
+  }
+  function tick(){
+    if(residents.size!==people.length||paused)return;
+    if(document.querySelector('dialog[open]')||document.body.classList.contains('register-open')||riverbank.seated){
+      nextAt=Math.max(nextAt,t+5);return;
+    }
+    if(t<nextAt||skyFerry.sailing||(journeyStart!==null&&progress()<1))return;
+    if(ferryNext||visitorHasAddress){
+      skyFerry.sail(guide++%2?'dualattention':'litefusion',true);
+      nextAt=t+(visitorHasAddress?46:24);
+    }else{
+      wish([0,2,1][destination++%3],false);
+      nextAt=t+journeySeconds+24;
+    }
+    ferryNext=!ferryNext;
+  }
+  return {tick,wish,yieldStage,get automaticWish(){return automaticWish;}};
+})();
 function nextMoment() {
   const next = moments.find((at) => at > progress() + 0.015);
   journeyStart = t - ((next || 0) + 0.01) * journeySeconds;
@@ -315,6 +348,13 @@ function littleRoom(c, x, y, s, open) {
   lamp.addColorStop(1, "#fff3c100");
   c.fillStyle = lamp;
   c.fillRect(-1.3, -1.74, 2.6, 2.65);
+  const wall = c.createLinearGradient(-0.60, -0.82, 0.54, 0.03);
+  wall.addColorStop(0, "#fff1c5");
+  wall.addColorStop(0.54, "#ffe5a9");
+  wall.addColorStop(1, "#dcaf7c");
+  // The navy plinth has the same exposed cut and lit rim as the paper ledges.
+  poly(c, [[-0.78, 0.16], [0.69, 0.13], [0.88, -0.10], [0.87, -0.02],
+           [0.70, 0.20], [-0.77, 0.22]], "#786957");
   poly(
     c,
     [
@@ -334,8 +374,11 @@ function littleRoom(c, x, y, s, open) {
       [0.65, -0.78],
       [0.65, -0.04],
     ],
-    "#ffe5a9",
+    wall,
   );
+  // The overhanging roof casts onto the facade before the eave is drawn.
+  poly(c, [[-0.62,-0.64],[-0.03,-1.10],[0.64,-0.68],[0.64,-0.57],
+           [-0.02,-0.98],[-0.60,-0.54]], "#75553b33");
   poly(
     c,
     [
@@ -512,12 +555,13 @@ function paintPassage(c, p, size) {
   c.restore();
 }
 
-function storyOver(c, p, g, riverLine) {
+function storyOver(c, p, g, riverLine, paint = true) {
   const d = addresses[addressIndex];
   const size = Math.max(17, Math.min(38, width * 0.045));
   const arrived = p >= 1;
   const idle = journeyStart === null;
   const landing = step(p, 0.865, 1);
+  if (paint) {
   if (p > 0 && p < 1) {
     // A broad, translucent wash quiets the busy painting around the handoff.
     c.save();
@@ -543,8 +587,9 @@ function storyOver(c, p, g, riverLine) {
   littleRoom(c, g.room.x, g.room.y, size * (1 - 0.22 * landing), landing);
   if (landing > 0) wishScene(c, d.symbol, g.destination, size, landing, t);
 
+  }
   const box = $("addresses");
-  box.hidden = !idle && !arrived;
+  box.hidden = !idle && !arrived && !townDay.automaticWish;
   if (!box.hidden) {
     // Clamp the label, while leaving its doorway target at the actual painted door.
     box.style.setProperty("--door-x", g.room.x + "px");
@@ -577,6 +622,7 @@ function storyOver(c, p, g, riverLine) {
         : arrived
           ? d.name
           : d.wish;
+    $("news").setAttribute("aria-live",(ferryLine?skyFerry.scheduled:!riverLine&&townDay.automaticWish)?"off":"polite");
     $("news").textContent = line;
     lastLine = line;
   }
@@ -608,11 +654,7 @@ function initAddresses() {
     info.append(name, stop);
     ticket.append(seal, info);
     ticket.onclick = () => {
-      riverbank.leave();
-      skyFerry.clearStillArrival();
-      addressIndex = i;
-      journeyStart = paused ? t - journeySeconds : t;
-      lastLine = "";
+      townDay.wish(i,true);
       dialog.close();
       render();
       $("live").textContent = paused

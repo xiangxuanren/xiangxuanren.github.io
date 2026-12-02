@@ -42,9 +42,12 @@
     color: meteorColors[i % 3],
     size: i % 6 === 0 ? 1.8 : .8 + (i % 3) * .13
   }));
-  const previewStart = performance.now() / 1000;
-  function playSky(canvas, inTown) {
-    if (reduced.matches || document.hidden) return;
+  const reflected=window.elsewhereSkyLight={amount:0,color:"#ffecd0",x:.5};
+  let stopPerformance = null;
+  let previewStart = performance.now() / 1000;
+  function playSky(canvas, inTown, requested = false) {
+    if ((!requested && reduced.matches) || document.hidden) return;
+    if (stopPerformance) stopPerformance();
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const host = inTown ? world : welcome;
@@ -57,16 +60,24 @@
     canvas.hidden = false;
     const blooms = score.map(([time, x, y, palette, shape]) => {
       const palm = shape === "palm", brocade = shape === "brocade", crown = shape === "crown";
-      const count = shape === "bud" ? 34 : brocade ? 166 : crown ? 104 : palm ? 48 : 82;
+      const count = shape === "bud" ? 34 : brocade ? 214 : crown ? 146 : palm ? 48 : 82;
       const sparks = Array.from({length: count}, (_, i) => {
         // Group the palm into fronds. Crowns have a warm inner sphere and a colored outer shell.
         const angle = palm ? -Math.PI * (.1 + .8 * (Math.floor(i / 6) / 7)) + .08 * Math.random()
           : 2 * Math.PI * (i + .6 * Math.random()) / count;
         const inner = (crown || brocade) && i % 3 === 0;
         const speed = inner ? .40 + .18 * Math.random() : .77 + .26 * Math.random();
-        const depth = shape === "ring" ? .55 : .70 + .32 * Math.random();
+        // Spherical flower heads expand towards and away from the lens. The
+        // oblique rings rotate through the sphere while willow fronds trail down.
+        const ring=shape==="ring", shell=crown||brocade||shape==="flower";
+        const z=1-2*(i+.5)/count, longitude=i*2.39996323+.1*Math.sin(i+time);
+        const cross=Math.sqrt(1-z*z), tilt=.53+time*.02;
+        const vx=shell?cross*Math.cos(longitude):Math.cos(angle);
+        const vy=shell?z:ring?Math.sin(angle)*Math.cos(tilt):Math.sin(angle);
+        const vz=shell?cross*Math.sin(longitude):ring?Math.sin(angle)*Math.sin(tilt):.12*Math.sin(i*.71);
+        const lens=1/(1-.20*vz);
         return {
-          dx: Math.cos(angle) * speed, dy: Math.sin(angle) * speed * depth,
+          dx:vx*speed*lens, dy:vy*speed*lens, depth:vz,
           life: (brocade ? 3.85 : palm || shape === "willow" ? 2.9 : 1.9) + Math.random() * .65,
           color: inner ? colors.honey[i % 3] : colors[palette][i % 3],
           phase: Math.random() * 6.28, bend: (Math.random() - .5) * .20
@@ -176,7 +187,7 @@
         ctx.globalAlpha = fade * (.58 + .14 * Math.sin(spark.phase + age * 4));
         ctx.lineWidth = palm ? 1.85 : 1.15;
         ctx.stroke();
-        const size = (i % 7 === 0 ? 10.5 : 5.8) * (.6 + .4 * fade);
+        const size = (i % 7 === 0 ? 10.5 : 5.8) * (.6 + .4 * fade) * (1+.25*spark.depth);
         ctx.globalAlpha = fade;
         ctx.drawImage(ember(spark.color), tipX - size / 2, tipY - size / 2, size, size);
         if (i % 6 === 0) {
@@ -232,7 +243,10 @@
     }
     function finish() {
       cancelAnimationFrame(frame);
+      if (stopPerformance === finish) stopPerformance=null;
+      reflected.amount=0;
       host.classList.remove("is-celebrating");
+      host.style.removeProperty("--concert-flash");
       host.style.removeProperty("--concert-dusk");
       canvas.hidden = true;
       canvas.width = canvas.height = 1;
@@ -251,12 +265,13 @@
     reduced.addEventListener("change", finish);
     host.addEventListener("close", finish);
     if (inTown) motion.addEventListener("click", finish);
+    stopPerformance=finish;
     host.classList.add("is-celebrating");
     let nextFrame = 0;
     function draw(now) {
       const heard = concert?.time;
       // If the device has no playable audio, the muted show can still be enjoyed.
-      const elapsed = heard && heard > 0 ? heard : (!concert || concert.silentPreview ? now / 1000 - previewStart : 0);
+      const elapsed = heard ?? now / 1000 - previewStart;
       const duration = trackLength();
       if (elapsed >= (lastCycle + 1) * duration || (!inTown && !welcome.open)) { finish(); return; }
       const time = elapsed % duration;
@@ -264,6 +279,14 @@
       nextFrame = now + 1000 / 32;
       const light = Math.min(1, time / 5, (duration - time) / 3.5);
       host.style.setProperty("--concert-dusk", String(Math.max(0, light)));
+      // A brief reflected light answers each attack on the harbor water.
+      let flash=0;
+      for(const b of blooms){
+        const strength=time>=b.time?Math.exp(-2.7*(time-b.time)):0;
+        if(strength>flash){flash=strength;reflected.x=b.x;reflected.color=b.sparks[1].color;}
+      }
+      reflected.amount=flash;
+      host.style.setProperty("--concert-flash",flash.toFixed(3));
       ctx.clearRect(0, 0, width, height);
       for (const bloom of blooms) drawBloom(bloom, time);
       if (time >= 44.26) drawMeteors(time);
@@ -273,6 +296,12 @@
   }
 
   function enterTown() { playSky(townCanvas, true); }
+  document.getElementById("sky-concert").onclick=()=>{
+    if(stopPerformance)stopPerformance();
+    previewStart=performance.now()/1000;
+    window.elsewhereConcert?.replay();
+    playSky(townCanvas,true,true);
+  };
   if (!welcome?.open) { enterTown(); return; }
   playSky(document.getElementById("arrival-sky"), false);
   welcome.addEventListener("close", enterTown, {once: true});

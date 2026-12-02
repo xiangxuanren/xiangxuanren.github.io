@@ -20,8 +20,8 @@ try {
 const places = {
   litefusion: [46, 55.1, 20.8, 42, 53.5, 32],
   agentworld: [76, 54.5, 12.2, 78, 53, 22],
-  getok: [40, 24.3, 18.5, 34, 21.8, 27],
-  cudam: [16.5, 28.4, 18.4, 19, 31.8, 34.6],
+  getok: [44, 27.1, 21, 36, 24.8, 31],
+  cudam: [16.7, 28.8, 20.5, 19, 32.2, 38],
   vlaworld: [87, 26.8, 5.7, 83, 30.1, 11],
   occtrans: [61, 22.4, 4.35, 61, 21.5, 8],
   pixelpilot: [68, 13.5, 5.9, 67, 11.2, 12],
@@ -339,9 +339,9 @@ function sizeCast() {
           (a.p.key === "litefusion"
             ? 0.215
             : a.p.key === "getok"
-              ? 0.193
+              ? 0.215
               : a.p.key === "cudam"
-                ? 0.21
+                ? 0.234
                 : 0.15) *
           ratio,
       ),
@@ -359,6 +359,14 @@ function sizeCast() {
 function render() {
   if (!width || !height || residents.size !== people.length) return;
   const c = lifeContext;
+  if (typeof solidWorld !== "undefined" && solidWorld.ready) {
+    const p = progress(), g = trip(p), afternoon = riverbank.scene(p);
+    solidWorld.begin();
+    storyOver(c, p, g, afternoon.line, false);
+    solidWorld.draw(p, g, afternoon);
+    return;
+  }
+  paperStage.update();
   paintWeather();
   c.clearRect(0, 0, width, height);
   const p = progress(),
@@ -399,15 +407,13 @@ function render() {
     y -= heel * a.h * 0.052;
     a.el.style.transform =
       "translate3d(" + (x - a.w / 2) + "px," + (y - a.h / 2) + "px,0)";
-    if (ground.has(k))
-      oval(
-        c,
-        x,
-        a.floor + 1,
-        a.w * 0.34,
-        Math.max(1, a.h * 0.037),
-        "rgba(91,66,72,.13)",
-      );
+    if (ground.has(k)) {
+      paperStage.shadow(c, a, x, a.floor, 1);
+    } else if (k === "getok") {
+      // The moving whale only casts onto its home cloud within reach of it.
+      const reach = Math.hypot((x - a.x) / a.w, (y - a.y) / a.h);
+      if (reach < 0.7) paperStage.shadow(c, a, x, a.floor, (1 - reach / 0.7) * 0.67);
+    }
     if (k === "focusgs") {
       // A hanging repair station is suspended from the bowl above.
       const rail = a.floor + a.h * 0.02;
@@ -493,20 +499,25 @@ function render() {
   }
   storyOver(c, p, g, afternoon.line);
 }
+// Keep the harbour alive behind a reading panel. The close-up gets the
+// foreground frame budget while the distant scene updates less frequently.
+let backgroundPaint=0;
+document.addEventListener("visibilitychange",()=>{previous=0;});
 function frame(now) {
   requestAnimationFrame(frame);
-  if (document.hidden) {
-    previous = 0;
-    return;
+  if(document.hidden){previous=0;return;}
+  const dt=previous?Math.min(.35,(now-previous)/1000):0;
+  previous=now;
+  if(paused)return;
+  if($("dream").open){garden($("garden"),now/1000);return;}
+  if($("address").open||$("ferry-chart").open)return;
+  t+=dt;
+  townDay.tick();
+  if($("profile").open){
+    if(now-backgroundPaint<110)return;
+    backgroundPaint=now;
+    paintIdea();
+    if(!solidWorld.ready)paintFlatPortrait();
   }
-  const dt = previous ? Math.min(0.06, (now - previous) / 1000) : 0;
-  previous = now;
-  if (paused) return;
-  if ($("profile").open || $("address").open || $("ferry-chart").open) return;
-  if ($("dream").open) {
-    garden($("garden"), now / 1000);
-    return;
-  }
-  t += dt;
   render();
 }

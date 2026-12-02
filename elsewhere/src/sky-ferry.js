@@ -23,7 +23,7 @@ const skyFerry = (() => {
   const arrivals = new Set();
   let pilot = "",
     departed = null,
-    stillArrival = "";
+    stillArrival = "", scheduled = false;
 
   function skiff(c, x, y, size, tilt, route, sail) {
     c.save();
@@ -170,6 +170,15 @@ const skyFerry = (() => {
   }
 
   function draw(c, g) {
+    if(typeof solidWorld!=="undefined" && solidWorld.ready){
+      const elapsed=departed===null?0:t-departed;
+      if(departed!==null&&elapsed>=9.3)arrivals.add(pilot);
+      if(departed!==null&&elapsed>=14.6){departed=null;dock.classList.remove("at-sea");}
+      solidWorld.route({pilot:departed===null?"":pilot,elapsed,arrivals});
+      if(departed===null)return paused?stillArrival:"";
+      const route=routes[pilot];
+      return elapsed<2.4?"A paper boat sets out for "+route.name+".":elapsed<3.8?route.sewing:elapsed<9.3?"The river takes the scenic route. Up.":route.ending;
+    }
     const wh = residents.get("getok");
     for (const key of arrivals) {
       const route = routes[key],
@@ -336,22 +345,23 @@ const skyFerry = (() => {
     chart.showModal();
   };
   chart.querySelector(".close").onclick = () => chart.close();
-  chart.querySelectorAll("[data-guide]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        riverbank.leave();
-        pilot = b.dataset.guide;
-        stillArrival = paused ? routes[pilot].ending : "";
-        departed = paused ? null : t;
-        if (paused) arrivals.add(pilot);
-        dock.classList.toggle("at-sea", !paused);
-        chart.close();
-        render();
-        $("live").textContent = paused
-          ? routes[pilot].ending
-          : "Sailing with " + routes[pilot].name + ".";
-      }),
-  );
+  function returnToDock(){
+    departed=null;dock.classList.remove("at-sea");
+  }
+  function sail(key,regularService=false){
+    pilot=key;scheduled=regularService;
+    stillArrival=paused?routes[key].ending:"";
+    departed=paused?null:t;
+    if(paused)arrivals.add(key);
+    dock.classList.toggle("at-sea",!paused);
+  }
+  chart.querySelectorAll("[data-guide]").forEach(b=>{
+    b.onclick=()=>{
+      townDay.yieldStage();riverbank.leave();sail(b.dataset.guide);
+      chart.close();render();
+      $("live").textContent=paused?routes[pilot].ending:"Sailing with "+routes[pilot].name+".";
+    };
+  });
   chart.addEventListener("close", () => dock.focus({ preventScroll: true }));
-  return { draw, clearStillArrival() { stillArrival = ""; } };
+  return { draw,sail,returnToDock,get sailing(){return departed!==null;},get scheduled(){return scheduled&&departed!==null;}, clearStillArrival() { stillArrival = ""; } };
 })();

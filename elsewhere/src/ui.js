@@ -93,8 +93,11 @@ function meet(a) {
   highlight(p.key);
   if (!$("profile").open) $("profile").showModal();
   $("profile").scrollTop = 0;
-  $("paper").hidden = $("reading").hidden = true;
-  $("offer").hidden = false;
+  $("paper").hidden = false;
+  $("reading").hidden = true;
+  txt("borrow","Try the idea");
+  $("borrow").setAttribute("aria-expanded","false");
+  demoStart=null;
   $("figure").style.visibility = "visible";
   $("figure").src = art[p.key];
   $("portrait").style.setProperty(
@@ -105,8 +108,6 @@ function meet(a) {
   txt("name", p.method || p.name);
   txt("quote", "“" + (riverbank.remark(p.key) || p.quote) + "”");
   txt("voice", p.voice);
-  txt("method", p.method || "");
-  $("method").hidden = !p.method;
   txt("paperTitle", p.title);
   txt("detail", p.detail);
   txt(
@@ -118,7 +119,17 @@ function meet(a) {
   txt("mission", p.action);
   txt("next", "Meet " + byKey[p.successor].name);
   $("result").hidden = true;
-  flip(a, a.img.getBoundingClientRect());
+  if (solidWorld.ready) solidWorld.inspect(p.key, a.el.getBoundingClientRect());
+  else {
+    $("painted-portrait").hidden=false;
+    $("portrait").classList.remove("has-puppet");
+    paintFlatPortrait();
+    flip(a, a.el.getBoundingClientRect());
+  }
+  animate($("paper"),[
+    {opacity:0, transform:"perspective(760px) translateY(8px) rotateX(-21deg)"},
+    {opacity:1, transform:"none"}
+  ],610);
   txt("live", p.name + ". " + p.job);
 }
 function locate(a, open = true) {
@@ -127,55 +138,52 @@ function locate(a, open = true) {
   highlight(pinned);
   if (open) showTimer = setTimeout(() => meet(a), paused ? 0 : 400);
 }
-$("offer").onclick = () => {
-  const p = current.p;
-  $("paper").hidden = false;
-  $("reading").hidden = true;
-  $("offer").hidden = true;
-  animate(
-    $("letter"),
-    [
-      { opacity: 0, transform: "translate(-12px,12px)" },
-      { opacity: 1, offset: 0.35 },
-      { opacity: 0, transform: "translate(85px,28px) scale(1.4)" },
-    ],
-    520,
-  );
-  animate(
-    $("paper"),
-    [
-      {
-        opacity: 0,
-        transform: "perspective(750px) rotateX(-64deg) scale(.88)",
-      },
-      { opacity: 1, transform: "none" },
-    ],
-    540,
-  );
-  $("paper").scrollIntoView({
-    block: "nearest",
-    behavior: paused ? "instant" : "smooth",
-  });
-  txt("live", "Paper from " + p.name);
+let demoStart=null, flatActor=null;
+function paintFlatPortrait(){
+  if(!current||$("painted-portrait").hidden)return;
+  const canvas=$("painted-portrait"),w=canvas.clientWidth,h=canvas.clientHeight;
+  if(!w||!h)return;
+  const ctx=fit(canvas,w,h),img=current.img;
+  if(!img.naturalWidth)return;
+  if(!flatActor||flatActor.p!==current.p){
+    // Each canvas keeps its own puppet-sheet cache at its display resolution.
+    flatActor={p:current.p,img:new Image()};
+    flatActor.img.onload=()=>{if($("profile").open&&!solidWorld.ready)paintFlatPortrait();};
+    flatActor.img.src=img.src;
+  }
+  if(!flatActor.img.naturalWidth)return;
+  $("portrait").classList.add("has-puppet");
+  const ratio=img.naturalWidth/img.naturalHeight;
+  flatActor.w=Math.min(w*.83,h*ratio*.90);flatActor.h=flatActor.w/ratio;
+  ctx.clearRect(0,0,w,h);
+  drawPuppet(ctx,flatActor,(t/7.6+current.phase)%1,w*.5,h*.51);
+}
+function paintIdea(){
+  if(demoStart===null||$("reading").hidden)return;
+  const p=Math.min(1,(t-demoStart)/5.3),u=step(p,0,1);
+  const value=Math.round(12+u*80);
+  if($("lens").value!==String(value)){
+    $("lens").value=value;
+    stillLife($("still"),current.p,value/100);
+  }
+  if(p===1)demoStart=null;
+}
+$("borrow").onclick=()=>{
+  const open=$("reading").hidden;
+  $("reading").hidden=!open;$("paper").hidden=open;
+  $("borrow").setAttribute("aria-expanded",String(open));
+  txt("borrow",open?"Back to paper":"Try the idea");
+  if(open){
+    const p=current.p;txt("question",p.question);txt("note",p.reading);txt("look",p.name+"’s view");
+    demoStart=paused?null:t;$("lens").value=paused?70:12;
+    stillLife($("still"),p,+$("lens").value/100);
+  }else demoStart=null;
+  $(open?"reading":"paper").scrollIntoView({block:"nearest",behavior:paused?"instant":"smooth"});
 };
-$("borrow").onclick = () => {
-  $("reading").hidden = !$("reading").hidden;
-  if ($("reading").hidden) return;
-  $("paper").hidden = true;
-  $("offer").hidden = false;
-  const p = current.p;
-  txt("question", p.question);
-  txt("note", p.reading);
-  txt("look", p.name + "’s view");
-  $("lens").value = 70;
-  stillLife($("still"), p, 0.7);
-  $("reading").scrollIntoView({
-    block: "nearest",
-    behavior: paused ? "instant" : "smooth",
-  });
-};
-$("lens").oninput = () =>
-  stillLife($("still"), current.p, +$("lens").value / 100);
+for(const event of ["pointerdown","keydown","input"]){
+  $("lens").addEventListener(event,()=>{demoStart=null;});
+}
+$("lens").oninput=()=>stillLife($("still"),current.p,+$("lens").value/100);
 $("mission").onclick = () => {
   const a = current,
     p = a.p;
@@ -186,6 +194,7 @@ $("mission").onclick = () => {
   $("profile").close();
   a.start = t;
   riverbank.leave();
+  townDay.yieldStage();
   cueMission(p.key);
   if (paused) {
     t += 2;
@@ -215,7 +224,11 @@ for (const id of ["profile", "dream"]) {
   });
   d.addEventListener("close", () => {
     if ($("profile").open || $("dream").open || $("address").open) return;
-    if (id === "profile" && current) current.el.focus({ preventScroll: true });
+    if (id === "profile" && current) {
+      demoStart=null;
+      const target=opener&&opener!==document.body&&opener.offsetWidth&&opener.checkVisibility?.({visibilityProperty:true})?opener:current.el;
+      target.focus({preventScroll:true});
+    }
     else $("dreamBtn").focus();
   });
 }
@@ -336,3 +349,15 @@ motion();
 new ResizeObserver(sizeCast).observe(world);
 sizeCast();
 requestAnimationFrame(frame);
+
+const registerToggle=$('register-toggle');
+function displayRegister(open){
+  document.body.classList.toggle('register-open',open);
+  registerToggle.setAttribute('aria-expanded',String(open));
+  registerToggle.textContent=open?'Close register':'Town register';
+}
+registerToggle.addEventListener('click',()=>displayRegister(registerToggle.getAttribute('aria-expanded')==='false'));
+$('register').addEventListener('click',e=>{if(e.target.closest('.entry,#dreamBtn'))displayRegister(false);});
+world.addEventListener('pointerdown',()=>displayRegister(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('register-open')){displayRegister(false);registerToggle.focus();}});
+matchMedia('(max-width:700px)').addEventListener('change',()=>displayRegister(false));
