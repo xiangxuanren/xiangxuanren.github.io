@@ -1,6 +1,26 @@
 const papers=[
   {
     "year": 2026,
+    "title": "Grounding Everything in Tokens for Multimodal Large Language Models",
+    "authors": "X Ren, Z Wang, L Hou, P Tang, G Wang, C Ma",
+    "venue": "CVPR 2026",
+    "id": "LkGwnXOMwfcC",
+    "paper": "https://arxiv.org/abs/2512.10554",
+    "key": "getok",
+    "method": "GETok",
+    "insight": "Anchoring spatial tokens to the image plane gives language a unified vocabulary for referring to visual regions and progressively refining their locations.",
+    "project": "https://getokpage.github.io/",
+    "keywords": [
+      "Multimodal grounding",
+      "Unified vocabulary",
+      "Spatial anchors"
+    ],
+    "category": "Multimodal Large Language Models & World Model",
+    "video": "assets/publications/getok-demo.mp4?v=20261004-compressed",
+    "poster": "assets/publications/getok.webp"
+  },
+  {
+    "year": 2026,
     "title": "ThinkLoc: Making Localization Thinkable through Grounding Actions",
     "authors": "X Ren, P Tang, G Wang, L Hou, H Tu, G Zhao, C Ma",
     "venue": "arXiv 2026",
@@ -19,26 +39,6 @@ const papers=[
     "image": "https://thinkloc.github.io/assets/figures/figure5.webp",
     "video": "https://thinkloc.github.io/assets/thinkloc-picture-720.mp4?cut=thought-primitives",
     "poster": "https://thinkloc.github.io/assets/thinkloc-film-poster.webp"
-  },
-  {
-    "year": 2026,
-    "title": "Grounding Everything in Tokens for Multimodal Large Language Models",
-    "authors": "X Ren, Z Wang, L Hou, P Tang, G Wang, C Ma",
-    "venue": "CVPR 2026",
-    "id": "LkGwnXOMwfcC",
-    "paper": "https://arxiv.org/abs/2512.10554",
-    "key": "getok",
-    "method": "GETok",
-    "insight": "Anchoring spatial tokens to the image plane gives language a unified vocabulary for referring to visual regions and progressively refining their locations.",
-    "project": "https://getokpage.github.io/",
-    "keywords": [
-      "Multimodal grounding",
-      "Unified vocabulary",
-      "Spatial anchors"
-    ],
-    "category": "Multimodal Large Language Models & World Model",
-    "video": "assets/publications/getok-demo.mp4?v=20261004-compressed",
-    "poster": "assets/publications/getok.webp"
   },
   {
     "year": 2026,
