@@ -1,6 +1,27 @@
 const papers=[
   {
     "year": 2026,
+    "title": "ThinkLoc: Making Localization Thinkable through Grounding Actions",
+    "authors": "X Ren, P Tang, G Wang, L Hou, H Tu, G Zhao, C Ma",
+    "venue": "arXiv 2026",
+    "paper": "https://arxiv.org/abs/2612.09678",
+    "key": "thinkloc",
+    "method": "ThinkLoc",
+    "insight": "A model can pick the right boat and still draw a box that cuts off the mast. ThinkLoc makes each edit a step in reasoning, so the model can raise the top edge, check whether the bow fits, and decide when to stop.",
+    "project": "https://thinkloc.github.io/",
+    "showProject": true,
+    "keywords": [
+      "Visual grounding",
+      "Grounding actions",
+      "Single image encoding"
+    ],
+    "category": "Multimodal Large Language Models & World Model",
+    "image": "https://thinkloc.github.io/assets/figures/figure5.webp",
+    "video": "https://thinkloc.github.io/assets/thinkloc-picture-720.mp4?cut=thought-primitives",
+    "poster": "https://thinkloc.github.io/assets/thinkloc-film-poster.webp"
+  },
+  {
+    "year": 2026,
     "title": "Grounding Everything in Tokens for Multimodal Large Language Models",
     "authors": "X Ren, Z Wang, L Hou, P Tang, G Wang, C Ma",
     "venue": "CVPR 2026",
@@ -276,12 +297,12 @@ const papers=[
     ]
   }
 ];
-const fullNames={"X Ren":"Xiangxuan Ren","Z Wang":"Zhongdao Wang","P Tang":"Pin Tang","G Wang":"Guoqing Wang","J Zheng":"Jilai Zheng","C Ma":"Chao Ma","B Feng":"Bailan Feng","L Hou":"Liping Hou","G Zhao":"Guodongfang Zhao","Z Wu":"Zongwei Wu","F-A Vasluianu":"Florin-Alexandru Vasluianu","D P Paudel":"Danda Pani Paudel","L Van Gool":"Luc Van Gool","R Timofte":"Radu Timofte"};
+const fullNames={"H Tu":"Haifeng Tu","X Ren":"Xiangxuan Ren","Z Wang":"Zhongdao Wang","P Tang":"Pin Tang","G Wang":"Guoqing Wang","J Zheng":"Jilai Zheng","C Ma":"Chao Ma","B Feng":"Bailan Feng","L Hou":"Liping Hou","G Zhao":"Guodongfang Zhao","Z Wu":"Zongwei Wu","F-A Vasluianu":"Florin-Alexandru Vasluianu","D P Paudel":"Danda Pani Paudel","L Van Gool":"Luc Van Gool","R Timofte":"Radu Timofte"};
 
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));}
 function externalLink(url,label){return '<a href="'+escapeHtml(url)+'" target="_blank" rel="noopener">'+label+'</a>';}
 // Reserve each image's natural aspect ratio before its lazy download finishes.
-const figureSizes={"https://agentworld-ad.github.io/static/images/method.webp":[1767,684],"assets/publications/sparseocc.webp":[1200,418],"assets/publications/litefusion.webp":[1200,565],"assets/publications/untrack-modalities.webp":[535,443],"assets/publications/vlaworld.webp":[1200,579],"assets/publications/untrack.webp":[1160,289],"assets/publications/occtrans.webp":[1200,581],"assets/publications/focusgs.webp":[1200,595],"assets/publications/pixelpilot.webp":[1200,378],"assets/publications/getok.webp":[1200,377],"assets/publications/veon.webp":[1200,521],"assets/publications/occgen.webp":[1200,409],"assets/publications/untrack-transfer.webp":[897,569],"assets/publications/cudam.webp":[1200,647],"assets/publications/bikt.webp":[2412,924],"assets/publications/sparseoccpp.webp":[1200,470]};
+const figureSizes={"https://thinkloc.github.io/assets/figures/figure5.webp":[3200,1196],"https://agentworld-ad.github.io/static/images/method.webp":[1767,684],"assets/publications/sparseocc.webp":[1200,418],"assets/publications/litefusion.webp":[1200,565],"assets/publications/untrack-modalities.webp":[535,443],"assets/publications/vlaworld.webp":[1200,579],"assets/publications/untrack.webp":[1160,289],"assets/publications/occtrans.webp":[1200,581],"assets/publications/focusgs.webp":[1200,595],"assets/publications/pixelpilot.webp":[1200,378],"assets/publications/getok.webp":[1200,377],"assets/publications/veon.webp":[1200,521],"assets/publications/occgen.webp":[1200,409],"assets/publications/untrack-transfer.webp":[897,569],"assets/publications/cudam.webp":[1200,647],"assets/publications/bikt.webp":[2412,924],"assets/publications/sparseoccpp.webp":[1200,470]};
 const root=document.getElementById('publication-list');
 const categories=['Multimodal Large Language Models & World Model','3D Perception & Autonomous Driving','Visual Learning & Scene Understanding'];
 for(const category of categories){
@@ -301,7 +322,8 @@ for(const category of categories){
   const still='<a class="paper-figure" href="'+image+'" target="_blank" rel="noopener" aria-label="View '+escapeHtml(paper.method)+' figure"><img src="'+preview(image)+'" alt="'+escapeHtml(paper.method)+(paper.key==='dualattention'?' conceptual method diagram':' method overview')+'" width="'+imageWidth+'" height="'+imageHeight+'" loading="lazy" decoding="async"></a>';
   const detailFigures=paper.figures?'<div class="'+(paper.figures.length===1?'paper-figure-single':'paper-figure-pair')+'">'+paper.figures.map(figure=>'<a class="paper-figure" href="'+escapeHtml(figure.src)+'" target="_blank" rel="noopener" aria-label="'+escapeHtml(figure.alt)+'"><img src="'+escapeHtml(preview(figure.src))+'" alt="'+escapeHtml(figure.alt)+'" width="'+figure.width+'" height="'+figure.height+'" loading="lazy" decoding="async"></a>').join('')+'</div>':'';
   const media=detailFigures?'<div class="paper-media-stack paper-figure-collage">'+still+detailFigures+'</div>':paper.video?'<div class="paper-media-stack">'+still+'<div class="paper-figure paper-video"><video muted loop playsinline controls preload="none" poster="'+escapeHtml(preview(paper.poster))+'" data-src="'+escapeHtml(paper.video)+'" aria-label="'+escapeHtml(paper.method)+' research demonstration"></video></div>'+'</div>':still;
-  item.innerHTML=media+'<div class="paper-content"><h4>'+externalLink(url,escapeHtml(paper.title))+'</h4><p class="authors">'+authors+'</p><p class="venue '+(paper.venue.startsWith('Preprint')?'preprint':'')+'">'+escapeHtml(paper.venue)+contributionNote+'</p><p class="publication-insight">'+escapeHtml(paper.insight)+'</p><div class="publication-keywords" aria-label="Keywords">'+paper.keywords.map(keyword=>'<span class="keyword">'+escapeHtml(keyword)+'</span>').join('')+'</div></div>';
+  const projectLink=paper.showProject&&paper.project?' · '+externalLink(paper.project,'Project page'):'';
+  item.innerHTML=media+'<div class="paper-content"><h4>'+externalLink(url,escapeHtml(paper.title))+'</h4><p class="authors">'+authors+'</p><p class="venue '+(paper.venue.startsWith('Preprint')?'preprint':'')+'">'+escapeHtml(paper.venue)+contributionNote+projectLink+'</p><p class="publication-insight">'+escapeHtml(paper.insight)+'</p><div class="publication-keywords" aria-label="Keywords">'+paper.keywords.map(keyword=>'<span class="keyword">'+escapeHtml(keyword)+'</span>').join('')+'</div></div>';
   const video=item.querySelector('video');
   if(video)video.addEventListener('error',()=>{item.querySelector('.paper-video').remove();},{once:true});
   group.querySelector('.topic-papers').append(item);
