@@ -24,7 +24,7 @@ const solidWorld=(()=>{
   const tile=document.createElement('canvas');tile.width=tile.height=72;
   const ink=tile.getContext('2d'),gradient=ink.createRadialGradient(36,36,0,36,36,35);
   gradient.addColorStop(0,'rgba(71,52,67,.45)');gradient.addColorStop(.35,'rgba(75,53,63,.29)');gradient.addColorStop(1,'rgba(75,53,63,0)');ink.fillStyle=gradient;ink.fillRect(0,0,72,72);
-  const contact=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(tile),transparent:true,depthWrite:false,side:T.DoubleSide}),17);
+  const contact=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(tile),transparent:true,depthWrite:false,side:T.DoubleSide}),people.length);
   contact.frustumCulled=false;contact.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(contact);shadowMatrix.rotation.x=-Math.PI/2;
   const path=(a,b,f,loft=0)=>a.clone().lerp(b,f).addScaledVector(upAxis,4*f*(1-f)*loft);
   const upAxis=v(0,1,0),seaRoles=new Set(['ship','untrack','agentworld']),airRoles=new Set(['getok','pixelpilot','radar','sparsepp']);
@@ -98,6 +98,7 @@ const solidWorld=(()=>{
     model.localBox=bounds;model.root.name=k;return model;
   }
   function floorAt(key,x,z,time){
+    if(key==='thinkloc')return addresses3D.thinkloc[1];
     if(key==='cudam')return addresses3D.cudam[1]-.06;
     if(seaRoles.has(key))return land.nearRiver(x,z).water+.033+.026*Math.sin(time*1.25+x);
     return land.height(x,z)+.034;
@@ -122,7 +123,8 @@ const solidWorld=(()=>{
   function route(state){fishState=state;}
   function actorPose(a,p,journey,afternoon,petalLocation){
     const k=a.p.key,m=residents3D.get(k),size=addresses3D[k][3];let f=actorPhase(k,p,(t/(8.4+a.i%5*1.62)+a.phase)%1);
-    if(a.start!=null){const u=(t-a.start)/5.6;if(u<1&&k!=='cudam')f=u;else a.start=null;}
+    if(k==='thinkloc')f=((t-(a.start??0))/5.6)%1;
+    else if(a.start!=null){const u=(t-a.start)/5.6;if(u<1&&k!=='cudam')f=u;else a.start=null;}
     if(k==='untrack')f+=(.52-f)*afternoon.ride;
     m.pose(f);const [dx,dy,roll]=moveRole(k,f),base=home(k);
     let yaw=addresses3D[k][4],loc=base.clone();
@@ -308,7 +310,9 @@ const solidWorld=(()=>{
   }
   $('profile').addEventListener('close',()=>{cancelAnimationFrame(raf);raf=0;focusGoal=0;steer();});
 
+  let pending=true;
   function fallback(){
+    pending=false;
     ready=false;canvas.hidden=true;world.classList.remove('solid-view','panoramic');
     $('portrait').classList.remove('has-solid');holder.hidden=turnButton.hidden=$('view-dial').hidden=true;
     for(const id of ['ferry-dock','river-seat']){const el=$(id);el.style.removeProperty('left');el.style.removeProperty('top');}sizeCast();
@@ -316,15 +320,28 @@ const solidWorld=(()=>{
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();});
   const loader=new T.TextureLoader();
   async function initialize(){
-    const [hull,grain]=await Promise.all([loader.loadAsync(art['whale-paint']),loader.loadAsync(art['paper-grain']),porchSculpture.prepare(loader,art['porch-finish'])]);
+    // A stalled texture request must not maroon visitors in the sky.
+    const textures=Promise.all([loader.loadAsync(art['whale-paint']),loader.loadAsync(art['paper-grain']),porchSculpture.prepare(loader,art['porch-finish'])]);
+    let timer;
+    const stalled=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error('The 3D textures took too long.')),9000);
+    });
+    const [hull,grain]=await Promise.race([textures,stalled]).finally(()=>clearTimeout(timer));
     hull.colorSpace=T.SRGBColorSpace;solidResidents.setPaint(hull,grain);
-    island=islandVillage.create(scene,grain);
+    // Yield to the browser between batches, including on Safari.
+    const breathe = () => window.scheduler?.yield?.() ?? new Promise(resolve=>setTimeout(resolve,0));
+    await breathe();
+    island=await islandVillage.create(scene,grain,breathe);
+    await breathe();
     for(const key of Object.keys(addresses3D)){
+      await breathe();
       const m=surveyModel(key);residents3D.set(key,m);cast.add(m.root);
       const craft=townCraft.station(key);if(craft.root.children.length){stations.set(key,craft);stage.add(craft.root);}
     }
-    ready=true;canvas.hidden=$('view-dial').hidden=false;world.classList.add('solid-view','panoramic');render();
+    await breathe();
+    if(!pending)return;
+    pending=false;ready=true;canvas.hidden=$('view-dial').hidden=false;world.classList.add('solid-view','panoramic');render();
   }
-  initialize().catch(e=>{console.warn('The painted edition is active.',e);fallback();});
-  return {get ready(){return ready;},draw,begin,route,inspect};
+  const firstFrame=initialize().catch(e=>{console.warn('The painted edition is active.',e);fallback();});
+  return {firstFrame,get pending(){return pending;},get ready(){return ready;},draw,begin,route,inspect};
 })();

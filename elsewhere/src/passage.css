@@ -1,0 +1,66 @@
+/* Only transforms and opacity animate while the island is being sculpted. */
+#passage {
+  position:fixed; inset:0; z-index:100; overflow:hidden;
+  display:grid; place-items:center; isolation:isolate;
+  background:radial-gradient(ellipse at 77% 30%,#fff6cdb3,transparent 43%),
+             linear-gradient(174deg,#6faad1 0%,#afcadd 34%,#f9d7b7 68%,#e2b7b3 84%,#8fb3c6);
+  transition:opacity .53s .23s ease-in-out;
+}
+#passage::before {
+  content:""; position:absolute; inset:0; background:url(../art/paper-grain.webp) repeat;
+  mix-blend-mode:soft-light; opacity:.32;
+}
+#passage .sun {
+  position:absolute; right:16%; top:15%; width:clamp(60px,8vw,122px); aspect-ratio:1;
+  border-radius:50%; background:linear-gradient(140deg,#ff8d42 7%,#ffd56c 65%,#fff5bf);
+  box-shadow:0 0 80px 32px #ffe9a857;
+}
+#passage .bank {
+  position:absolute; width:max(45%,280px); aspect-ratio:520/144;
+  background:url(../art/cirrus.svg) center/contain no-repeat;
+  animation:cross-sky 12s linear infinite;
+}
+#passage .far {top:10%;width:max(30%,232px);opacity:.76;animation-delay:-5s;animation-duration:19s}
+#passage .mid {top:33%;opacity:.6;animation-delay:-9s}
+#passage .near {bottom:7%;animation-duration:7s;animation-delay:-1.5s}
+#passage .low {bottom:-3%;width:max(59%,355px);animation-duration:6s;animation-delay:-4.2s}
+#passage .voyage {
+  display:grid; justify-items:center; position:relative; width:100%; text-align:center;
+  color:#243d58; transform:translateY(-3vh);
+}
+#passage .swimmer {
+  width:clamp(164px,min(27vw,39vh),355px); aspect-ratio:56/44;
+  animation:sound 2.8s ease-in-out infinite alternate;
+}
+#passage .swimmer img {width:100%;height:100%;object-fit:contain;animation:fin 2.35s ease-in-out infinite}
+#passage .swimmer i {
+  position:absolute; top:45%; left:80%; height:4px; width:4px;
+  background:#fffbce; border-radius:50%; box-shadow:0 0 7px #fff6ce;
+  animation:wake 1.6s var(--lag,0s) ease-out infinite;
+}
+#passage .swimmer i:nth-of-type(2){--lag:-.4s;top:54%;width:6px;height:6px}
+#passage .swimmer i:nth-of-type(3){--lag:-.8s;top:49%}
+#passage .swimmer i:nth-of-type(4){--lag:-1.2s;top:60%}
+#passage .destination {font:italic clamp(31px,4.2vw,66px)/1.1 Georgia,serif;letter-spacing:-.048em;margin-top:.3em}
+#passage .invitation {font:italic clamp(15px,1.4vw,20px)/1.35 Georgia,serif;margin-top:.42em}
+#passage.landed {opacity:0;pointer-events:none}
+#passage.landed .destination,#passage.landed .invitation {opacity:0;transition:opacity .26s}
+#passage .drift {position:absolute;inset:0;transition:transform .74s cubic-bezier(.45,0,.25,1)}
+#passage.landed .drift {transform:scale(1.32) translateY(5vh)}
+@keyframes cross-sky {from{transform:translate3d(calc(-50vw - 55%),0,0)}to{transform:translate3d(calc(50vw + 55%),0,0)}}
+@keyframes sound {from{transform:translate3d(12%,2%,0)}to{transform:translate3d(-12%,-5%,0)}}
+@keyframes fin {0%,100%{transform:translateY(-2%) rotate(-3deg)}50%{transform:translateY(3%) rotate(3deg)}}
+@keyframes wake {from{transform:translate(0,0) scale(.2);opacity:0}25%{opacity:1}to{transform:translate(14vmin,-4vmin) scale(1.6);opacity:0}}
+@media (max-height:500px) {#passage .swimmer{width:34vh}#passage .near{bottom:-14%}#passage .low{bottom:-22%}}
+@media (prefers-reduced-motion:reduce){
+  #passage *,#passage {animation:none!important;transition:none!important}
+  #passage .near,#passage .far{left:-7%}
+  #passage .mid,#passage .low{right:-8%}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #passage .bank {left:50%;translate:-50% 0}
+  #passage .far {animation-delay:-5.6s}
+  #passage .mid {animation-delay:-8.5s}
+  #passage .near {animation-delay:-.9s}
+  #passage .low {animation-delay:-3.8s}
+}

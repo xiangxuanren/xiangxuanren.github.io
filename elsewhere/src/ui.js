@@ -235,11 +235,11 @@ for (const id of ["profile", "dream"]) {
 $("dreamBtn").onclick = () => {
   $("dream").showModal();
   const n = joined.size;
-  txt("dreamTitle", n === 17 ? "The garden takes flight" : "The common garden");
+  txt("dreamTitle", n === people.length ? "The garden takes flight" : "The common garden");
   txt(
     "dreamText",
-    n === 17
-      ? "Seventeen neighbors built it. One whale lifts it."
+    n === people.length
+      ? "Eighteen neighbors built it. One whale lifts it."
       : "Each resident adds one piece. Visit one and try their job.",
   );
   txt("helpNext", "Back to town");
@@ -324,7 +324,11 @@ for (const [i, p] of people.entries()) {
   }
   row.onclick = () => locate(a);
   el.onclick = () => meet(a);
-  img.onload = sizeCast;
+  if (p.key === "thinkloc") {
+    $("entries").prepend(row);
+    $("greet-pony").onclick = () => { displayRegister(false); locate(a); };
+  }
+  img.onload = () => { if (!solidWorld.ready) scheduleCast(); };
   img.src = art[p.key];
 }
 // List residents whose papers have no short name at the end of the register.
@@ -346,9 +350,58 @@ $("replay").onclick = () => {
 };
 initAddresses();
 motion();
-new ResizeObserver(sizeCast).observe(world);
+let castFrame = 0;
+function scheduleCast() {
+  if (!castFrame) castFrame = requestAnimationFrame(() => {castFrame=0; sizeCast();});
+}
+$("resident-count").textContent = people.length;
+new ResizeObserver(scheduleCast).observe(world);
 sizeCast();
 requestAnimationFrame(frame);
+
+// Wait for a painted frame, not a synthetic percentage. Failed WebGL uses the paper edition.
+(async function land(){
+  const cover=$('passage');
+  for(const node of [world,$('register'),$('register-toggle')])node.inert=true;
+  await solidWorld.firstFrame;
+  if(!solidWorld.ready){
+    const visible=[...residents.values()].map(a=>a.img.decode().catch(()=>{}));
+    await Promise.race([Promise.all(visible), new Promise(resolve=>setTimeout(resolve,1200))]);
+    sizeCast();
+  }
+  const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  await paint();
+  await paint();
+  for(const node of [world,$('register'),$('register-toggle')])node.inert=false;
+  if(media.matches)cover.remove();
+  else {
+    // Steer the illustrated whale into Isle's actual projected position.
+    const swimmer=cover.querySelector('.swimmer');
+    const start=swimmer.getBoundingClientRect();
+    const end=residents.get('getok').el.getBoundingClientRect();
+    const dx=end.left+end.width/2-start.left-start.width/2;
+    const dy=end.top+end.height/2-start.top-start.height/2;
+    const ratio=Math.min(1.15,end.width/start.width);
+    swimmer.animate([
+      {transform:'translate3d(0,0,0) scale(1)'},
+      {transform:'translate3d('+dx+'px,'+dy+'px,0) scale('+ratio+')'}
+    ],{duration:720,easing:'cubic-bezier(.28,.05,.22,1)',fill:'forwards',composite:'add'});
+    cover.classList.add('landed');
+    setTimeout(()=>cover.remove(),800);
+  }
+  const pony=residents.get('thinkloc');
+  pony.el.classList.add('new-neighbor');
+  const endGreeting=()=>pony.el.classList.remove('new-neighbor');
+  world.addEventListener('pointerdown',endGreeting,{once:true});
+  $('profile').addEventListener('close',endGreeting,{once:true});
+  const banner=document.querySelector('.festival-banner span');
+  txt('live','Welcome, Nibble! Meet the ThinkLoc cloud pony on the right.');
+  setTimeout(()=>{
+    endGreeting();
+    animate(banner,[{opacity:0},{opacity:1}],450);
+    banner.textContent='Welcome to Elsewhere';
+  },7300);
+})();
 
 const registerToggle=$('register-toggle');
 function displayRegister(open){

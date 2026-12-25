@@ -146,7 +146,8 @@ function paintedWeather() {
     canvas.hidden = false;
   };
 }
-const paintWeather = paintedWeather();
+let weather;
+function paintWeather(){ (weather ||= paintedWeather())(); }
 
 // A single winged seed briefly rides the gust. Its two papery wings turn in
 // opposite directions on the way from Hmm's cloud to the roof of the room.

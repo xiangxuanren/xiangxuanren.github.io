@@ -1,6 +1,6 @@
 # The Republic of Elsewhere
 
-An interactive paper town for Xiangxuan Ren’s research. The harbour ferry sails by itself. Porch unfolds a spare room, and the neighbors carry it to a cloud. Visitors can choose its address at the doorstep. The room opens like a book and keeps the chosen ending on screen. Select any of the seventeen residents to read its paper.
+An interactive paper town for Xiangxuan Ren’s research. The harbour ferry sails by itself. Porch unfolds a spare room, and the neighbors carry it to a cloud. Visitors can choose its address at the doorstep. The room opens like a book and keeps the chosen ending on screen. Select any of the eighteen residents to read its paper.
 
 ## Local preview
 
@@ -12,7 +12,7 @@ The controls by the harbour name orbit the island in quarter turns. On small scr
 
 - `src/panorama-land.js` surveys the island, hills, planted terraces and river. Bridges, roads and residents share the same ground heights. `src/island-gardens.js` plants the poppies, salvia, flax and reeds on the surveyed slopes. `src/panorama-air.js` draws the surrounding sea, distant hills, drifting folded clouds, cloud quays and spring cascade.
 - `src/island-craft.js` and `src/island-shore.js` build architecture, trees, flowers, coastal rock and foam. `src/island-village.js` places them in world space and batches the static geometry.
-- `src/solid-residents.js` builds Isle. `src/porch-sculpture.js` models Porch from stations measured on the original illustration. Its shell pigment can be regenerated with `tools/paint_porch.py`. `src/resident-workshop.js` contains the other fifteen residents and their joints.
+- `src/solid-residents.js` builds Isle. `src/porch-sculpture.js` models Porch from stations measured on the original illustration. Its shell pigment can be regenerated with `tools/paint_porch.py`. `src/resident-workshop.js` contains the other sixteen residents and their joints.
 - `src/town-craft.js` builds the residents’ tools around town. `src/portrait-work.js` animates each resident’s tools in close-up. `src/solid-props.js` builds the guest room, bench, petal, ferry and three wish endings. `src/solid-world.js` runs the scene, two inspection cameras, moving lights and accessible hit areas. `vendor/THREE-LICENSE.txt` contains the engine license.
 
 - `index.html` and `src/world.css` contain the page layout, welcome banner, resident register, and reading panels.

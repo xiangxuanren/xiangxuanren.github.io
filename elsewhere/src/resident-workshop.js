@@ -509,7 +509,94 @@ const roundResidents=(()=>{
       const mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;bone.add(mesh);
     }
   }
-  const cast={agentworld:seahorse,vlaworld:hare,occtrans:crane,pixelpilot:p=>bird(p,true),dualattention:fox,
+  // Nibble, a cloud-grazing pony. The grazing arc is hinged at the withers.
+  // The tufts disappear at the lips as the muzzle travels down to the cloud.
+  function pony(p){
+    const oat='#f2ab5c',flax='#ffdc90',milk='#fff2cd',bay='#b73a32',rust='#e85634';
+    const neck=joint(p,-.18,.035),tail=joint(p,.235,.056);
+    loft(p,[[-.28,.015,0],[-.155,.01,0],[.025,-.005,0],[.157,.016,0],[.285,.028,0]],
+      [.05,.151,.14,.159,.064],[.06,.122,.143,.134,.05],oat);
+    round(p,.025,-.053,0,.188,.102,.116,flax);
+    const legs=[];
+    for(const side of [-1,1]){
+      for(const front of [-1,1]){
+        const x=front*.159+side*.023,leg=joint(p,x,-.035,.074*side);
+        legs.push(leg);
+        const knee=front===1?.028:-.009;
+        loft(leg,[[0,.038,0],[0,-.057,0],[knee,-.148,0],[knee-.012,-.248,0],[knee-.01,-.304,0]],
+          [.072,.063,.032,.025,.031],.9,(u,a)=>u>.7+.04*Math.sin(a*3)?'cream':side===1?'coral':'ochre',16,12);
+        round(leg,knee-.021,-.31,0,.048,.029,.035,'ink',.05);
+      }
+      // Woven midnight saddlecloth and a gold diamond clasp.
+      round(p,.026,.062,side*.105,.118,.111,.047,'deep');
+      round(p,.026,.073,side*.11,.107,.105,.046,'teal');
+      for(const d of [-1,1])round(p,.025,.033,.157*side,.014,.04,.006,'sun',d*.79);
+      round(p,.025,.033,.161*side,.012,.012,.006,milk);
+      for(const dx of [-1,1])round(p,.025+dx*.065,.038,.147*side,.009,.009,.008,milk);
+    }
+    round(p,.024,.144,0,.12,.032,.128,'deep');
+    line(p,[[-.072,.158,.106],[.016,.161,.124],[.107,.157,.106]],.009,'gold');
+    for(let i=0;i<3;i++){
+      const y=.053*i;
+      loft(tail,[[0,.018,0],[.082,.048-y*.45,0],[.15,.02-y,0],[.236,-.03-y*1.15,0],[.316-i*.024,.036-y*1.55,0]],
+        [.036,.052,.044,.03,.001],.86,[rust,bay,'coral'][i],19,12);
+    }
+    loft(neck,[[.046,-.065,0],[-.01,.043,0],[-.031,.158,0],[-.092,.255,0],[-.162,.252,0]],
+      [.088,.124,.101,.09,.052],.85,oat);
+    // A scalloped flame mane, a forelock and two pointed ears.
+    for(let i=0;i<5;i++){
+      const x=-.115+.031*i,y=.28-.05*i;
+      loft(neck,[[x,y,0],[x+.064,y+.028,0],[x+.124,y+.017,0],[x+.187,y+.039,0]],
+        [.037,.052,.036,.001],1.14,i%2?bay:rust,16,12);
+    }
+    for(const s of [-1,1]){
+      const z=s*.051;
+      leaf(neck,[-.135,.28,z],[-.119,.354,z*1.18],[-.086,.411,z*1.4],.029,oat,.64);
+      leaf(neck,[-.138,.313,z*1.22],[-.121,.348,z*1.52],[-.098,.39,z*1.53],.014,bay);
+    }
+    round(neck,-.163,.223,0,.12,.116,.105,oat,.25);
+    loft(neck,[[-.151,.236,0],[-.228,.204,0],[-.293,.159,0],[-.314,.154,0]],[.085,.088,.065,.055],.92,flax);
+    round(neck,-.311,.15,0,.074,.067,.075,milk);
+    const jaw=joint(neck,-.235,.116);
+    round(jaw,-.059,-.015,0,.065,.027,.053,flax,.25);
+    for(const s of [-1,1]){
+      round(neck,-.341,.164,s*.063,.012,.009,.006,'ink',.65);
+      round(neck,-.212,.233,s*.093,.015,.022,.009,'navy');
+      round(neck,-.216,.241,s*.101,.005,.005,.003,milk);
+      round(neck,-.17,.175,s*.096,.028,.014,.006,'rose',.14);
+    }
+    loft(neck,[[-.11,.302,0],[-.175,.329,.01],[-.245,.318,.035],[-.296,.259,.056]],
+      [.028,.045,.037,.001],1.5,rust,16,12);
+    line(neck,[[-.264,.288,.072],[-.218,.324,.08],[-.17,.34,.065]],.006,'gold');
+    const mist=joint(p,-.607,-.123),crumbs=[];
+    for(const [x,y,z,r] of [[-.028,0,0,.087],[.051,-.012,0,.054],[-.114,-.01,.003,.049],[-.077,.04,0,.053]]){
+      round(mist,x,y,z,r*1.32,r*.90,r,'#fffae4');
+    }
+    loft(mist,[[-.206,.009,0],[-.113,-.04,0],[-.03,-.056,0],[.113,-.023,0]],[.001,.026,.028,.001],2,'#b1cee3');
+    for(let j=0;j<3;j++){
+      const tuft=joint(p);round(tuft,0,0,0,.030,.027,.024,milk);crumbs.push(tuft);
+    }
+    return f=>{
+      const a=f*TAU,lower=step(f,.09,.33)-step(f,.61,.82),bite=step(f,.31,.38)-step(f,.54,.62);
+      const chew=Math.sin(a*12)*bite;
+      neck.rotation.z=.64*lower+.042*Math.sin(a)+.026*chew;
+      jaw.rotation.z=.10+.20*chew;
+      tail.rotation.z=.15*Math.sin(2*a)+.13*lower;
+      tail.rotation.y=.32*Math.sin(a);
+      legs[3].rotation.z=-.43*lower;
+      legs[3].position.y=-.035+.051*lower;
+      const eaten=step(f,.32,.58),fresh=step(f,.67,.94),size=1-.84*eaten+.84*fresh;
+      mist.position.x=-.607-.062*(1-lower)+.06*eaten-.06*fresh-.15*Math.sin(fresh*Math.PI);
+      mist.position.y=-.128+.019*Math.sin(a*2);
+      mist.scale.setScalar(size);
+      crumbs.forEach((c,i)=>{
+        const u=step(f,.32+.066*i,.45+.066*i);
+        c.position.set(-.603+.083*u,-.12-.038*u+.039*Math.sin(Math.PI*u),.046);
+        c.scale.setScalar(Math.max(.001,Math.sin(Math.PI*u)));
+      });
+    };
+  }
+  const cast={thinkloc:pony,agentworld:seahorse,vlaworld:hare,occtrans:crane,pixelpilot:p=>bird(p,true),dualattention:fox,
     ship,untrack:p=>bird(p,false),radar:bat,focusgs:octopus,bikt:eels,sparseocc:ant,cudam:elephant,sparsepp:moth,occgen:snail,veon:chameleon};
   function make(key){
     castingKey=key;paintIndex=0;

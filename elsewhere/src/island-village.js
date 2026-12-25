@@ -3,6 +3,7 @@ const islandVillage=(()=>{
   // Hmm stands on this floating quay. Keep the floor, rain route and dock together.
   const elephantPerch=v(-4.84,4.07,.04);
   const addresses3D={
+    thinkloc:[4.42,4.19,-2.61,2.52,-.31],
     getok:[.21,6.18,1.00,4.16,-.22],litefusion:[-1.71,0,-.10,2.36,-.35],
     agentworld:[4.28,0,-2.45,1.68,-.42],cudam:[elephantPerch.x-.14,elephantPerch.y+.09,elephantPerch.z+.16,2.54,-.22],
     vlaworld:[6.14,0,-.68,1.10,-.38],occtrans:[-3.56,0,-3.29,1.08,.52],
@@ -77,7 +78,7 @@ const islandVillage=(()=>{
     }
     return end;
   }
-  function architect(scene){
+  async function architect(scene,breathe){
     const group=new T.Group(),moving=[],docks=[];
     const grass=land.ground;
     function put(obj,p,scale=1,turn=0){obj.position.copy(p);obj.scale.multiplyScalar(scale);obj.rotation.y+=turn;group.add(obj);return obj;}
@@ -107,6 +108,7 @@ const islandVillage=(()=>{
     const creek=land.riverAt(.229),near=land.riverAt(.223);
     put(arcade(),creek.clone().add(v(0,-.14,0)),.96,-Math.atan2(creek.x-near.x,near.z-creek.z));
 
+    await breathe();
     const mid=land.riverAt(.055);const piers=[
       [elephantPerch.x,elephantPerch.y,elephantPerch.z,1.29,0,-.19],[-.66,5.25,-4.35,1.16,1,.13],[4.75,4.18,-3.18,1.20,2,-.35]
     ];
@@ -122,6 +124,7 @@ const islandVillage=(()=>{
         const tangent=span.clone().normalize(),side=v(-tangent.z,0,tangent.x).normalize(),up=new T.Vector3().crossVectors(side,tangent).normalize();
         bridge.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(tangent,up,side));group.add(bridge);
       }
+      await breathe();
       const cottages=[
         [-4.78,-2.42,.71,.28,0],[-4.18,-2.91,.59,.00,1],[-3.77,-3.48,.51,.77,2],[-2.93,-3.67,.54,-.28,1],
         [-5.75,-1.1,.61,.56,2],[-5.92,-.35,.43,.77,1],[4.69,-1.18,.50,-.65,1],[5.29,-1.45,.64,-.44,2],
@@ -135,6 +138,7 @@ const islandVillage=(()=>{
       }
       put(islandCraft.lantern(),grass(-.84,-3.78),.51,2.6);
       for(let j=0;j<piers.length;j++)put(islandCraft.cloudDock(),docks[j].clone().add(v(.65,.005,-.04)),.31,-.27+j*.2);
+      await breathe();
       const groves=[
         [-6.26,1.69,1.0],[-5.62,-2.12,.85],[-3.62,-3.92,.93],[-.65,-3.37,.79],[1.06,-2.78,.74],[5.95,-2.53,.82],[5.49,2.42,.70],[1.9,3.68,.72],[-.35,4.49,.54],[-5.22,2.83,.75],[6.45,.17,.63]];
       groves.forEach(([x,z,s],i)=>{
@@ -148,7 +152,10 @@ const islandVillage=(()=>{
       for(const [x,z] of [[-.49,-.94],[-4.6,-1.7],[4.6,-.67],[.61,3.69]])put(islandCraft.lantern(),grass(x,z),.48,.2);
     }
     const boat=land.riverAt(.935,-.17),dock=quay(group);
-    islandShore.add(group);batch(group,scene);return {docks,boat,dock};
+    await breathe();
+    islandShore.add(group);
+    await breathe();
+    batch(group,scene);return {docks,boat,dock};
   }
   const clock={value:0},dusk={value:0};
   function passingLight(mesh){
@@ -169,11 +176,18 @@ const islandVillage=(()=>{
       `);
     };
   }
-  function create(scene,grain){
+  async function create(scene,grain,breathe){
     if(grain){grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.needsUpdate=true;}
     panoramaAir.atmosphere(scene,clock,dusk);
-    const landStart=scene.children.length;land.sculpt(scene,grain);land.river(scene,clock);land.terraces(scene,clock);land.roads(scene);mosaic(scene);
-    const place=architect(scene);scene.children.slice(landStart).forEach(passingLight);
+    const landStart=scene.children.length;
+    await breathe();
+    land.sculpt(scene,grain);
+    await breathe();
+    land.river(scene,clock);land.terraces(scene,clock);
+    await breathe();
+    land.roads(scene);mosaic(scene);
+    await breathe();
+    const place=await architect(scene,breathe);scene.children.slice(landStart).forEach(passingLight);
     return {...place,update(time,evening){clock.value=time;dusk.value=evening;}};
   }
   return {create,home,addresses:addresses3D,batch};

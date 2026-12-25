@@ -312,7 +312,7 @@ h1 {
 }
 #entries {
   display: grid;
-  grid-template-rows: repeat(17, minmax(0, 1fr));
+  grid-template-rows: repeat(18, minmax(0, 1fr));
   min-height: 0;
 }
 .entry {
@@ -326,6 +326,9 @@ h1 {
   text-align: left;
   border-bottom: 1px solid #e5e7df;
 }
+#greet-pony { padding:0; color:#934d32; text-align:left; }
+#greet-pony:hover { text-decoration:underline; }
+.entry[data-key="thinkloc"] b { color:#ab482b; }
 .entry:hover,
 .entry.lit,
 .entry:focus-visible {
@@ -451,6 +454,15 @@ h1 {
   border-radius: 15px;
   white-space: nowrap;
   display: none;
+}
+.resident.new-neighbor:not(.lit) .label {
+  display:block; top:auto; bottom:103%; color:#713516;
+  background:#fff7df; border:1px solid #eac47c;
+  padding:2px 9px; box-shadow:0 2px 7px #4020101c;
+}
+@media(prefers-reduced-motion:no-preference){
+  .new-neighbor:not(.lit) .label {animation:neighbor-in .5s .54s backwards}
+  @keyframes neighbor-in {from{opacity:0;transform:translate(-50%,5px)}}
 }
 .resident.lit .label,
 .resident:focus-visible .label {

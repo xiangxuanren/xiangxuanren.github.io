@@ -104,6 +104,12 @@ function garden(cnv, t = 0) {
   c.translate(0, all ? -15 + Math.sin(t) * 5 : 0);
   // Each contribution adds an individually drawn object to a single shared garden.
   const has = (k) => joined.has(k);
+  if(has("thinkloc")){
+    const x=80+9*Math.sin(t*.6);
+    for(const [dx,dy,r] of [[-26,3,15],[0,-4,24],[26,3,14]])
+      oval(c,x+dx,54+dy,r*1.3,r*.78,"#fffaf0");
+    stroke(c,[[x-40,59],[x-10,65],[x+16,65],[x+40,59]],"#b2c3d8",3);
+  }
   if (has("getok")) {
     c.beginPath();
     c.moveTo(80, 180);
@@ -642,6 +648,16 @@ function stillLife(can, p, v) {
         ring(283, 77, 31, navy);
         curve(177, 124, 215, 161, 245, 102, 271, 101, blue);
         break;
+      case "thinkloc": {
+        const top=83-15*step(v,.15,.5),right=215-20*step(v,.51,.86);
+        c.globalAlpha=1;
+        c.setLineDash([4,4]);c.strokeStyle="#98785b";c.lineWidth=1;
+        c.strokeRect(151,83,64,29);c.setLineDash([]);
+        c.strokeStyle=blue;c.lineWidth=2.5;c.strokeRect(151,top,right-151,112-top);
+        oval(c,(151+right)/2,top,3.5,3.5,ochre);
+        oval(c,right,(top+112)/2,3.5,3.5,ochre);
+        break;
+      }
       case "getok":
         fade(0.64, () => {
           c.fillStyle = cream;

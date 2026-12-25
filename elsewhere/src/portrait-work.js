@@ -314,7 +314,8 @@ const portraitWork = (() => {
     bead(rack,c.brass,0,.008,.037,.014,.014,.006);
     return f=>swatches.forEach((s,i)=>{s.rotation.z=(i-1.5)*(.23+.29*(.5-.5*Math.cos(tau*f)));});
   }
-  const jobs={getok:finder,litefusion:room,agentworld:harbour,vlaworld:fork,occtrans:wind,
+  // Nibble carries the moving cloud as part of its own articulated model.
+  const jobs={thinkloc:()=>()=>{},getok:finder,litefusion:room,agentworld:harbour,vlaworld:fork,occtrans:wind,
     pixelpilot:needle,dualattention:bridge,ship:tides,untrack:swimmer,radar:lantern,
     focusgs:masonry,bikt:braid,sparseocc:stepping,cudam:scouts,sparsepp:hem,occgen:garden,veon:colors};
   function make(key,footY=-.23){

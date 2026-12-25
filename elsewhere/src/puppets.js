@@ -451,5 +451,15 @@ const puppetStage = (() => {
 })();
 
 function drawPuppet(ctx, a, f, x, y) {
+  if(a.p.key==="thinkloc"){
+    if(!a.img.naturalWidth)return;
+    const reach=windowOf(f,.09,.33,.61,.82),size=1-.84*windowOf(f,.32,.58,.67,.94);
+    ctx.save();ctx.translate(x,y);ctx.scale(a.w,a.w);
+    for(const [dx,dy,r] of [[0,0,.075],[-.08,.01,.046],[.066,.012,.045]])
+      oval(ctx,-.453+dx*size,.12+dy,r*size,r*.8*size,'#fff8e2');
+    ctx.rotate(-.38*reach);
+    ctx.drawImage(a.img,-.37,-.295,.77,.599);
+    ctx.restore();return;
+  }
   puppetStage(ctx, a, f, x, y);
 }

@@ -18,6 +18,7 @@ try {
 } catch {}
 // X and Y are docking points on the two paintings, measured where the feet meet a ledge.
 const places = {
+  thinkloc: [74, 28.4, 13.8, 70, 27.4, 20],
   litefusion: [46, 55.1, 20.8, 42, 53.5, 32],
   agentworld: [76, 54.5, 12.2, 78, 53, 22],
   getok: [44, 27.1, 21, 36, 24.8, 31],
@@ -56,6 +57,8 @@ function moveRole(k, f) {
   const walk = windowOf(f, 0.01, 0.36, 0.74, 0.99),
     reach = windowOf(f, 0.22, 0.44, 0.65, 0.91);
   switch (k) {
+    case "thinkloc":
+      return [0, 0, 0];
     case "litefusion":
       return [0.055 * walk - 0.025, -0.015 * reach, 0];
     case "agentworld":
@@ -358,6 +361,7 @@ function sizeCast() {
 }
 function render() {
   if (!width || !height || residents.size !== people.length) return;
+  if (solidWorld.pending) return;
   const c = lifeContext;
   if (typeof solidWorld !== "undefined" && solidWorld.ready) {
     const p = progress(), g = trip(p), afternoon = riverbank.scene(p);
@@ -508,7 +512,7 @@ function frame(now) {
   if(document.hidden){previous=0;return;}
   const dt=previous?Math.min(.35,(now-previous)/1000):0;
   previous=now;
-  if(paused)return;
+  if(paused || solidWorld.pending)return;
   if($("dream").open){garden($("garden"),now/1000);return;}
   if($("address").open||$("ferry-chart").open)return;
   t+=dt;

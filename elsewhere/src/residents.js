@@ -20,7 +20,7 @@ const people = [
     result: "That cloud fits the wish.",
     question: "Which flower did you mean?",
     reading: "Look for the flower inside the gold frame.",
-    successor: "litefusion",
+    successor: "thinkloc",
     job: "Cloud finder",
     detail:
       "I’m GETok. I give words a place in a picture and refine that place until the match is right.",
@@ -415,9 +415,32 @@ const people = [
     detail:
       "I’m VEON. I bring depth and vision–language knowledge into 3D to recognize occupancy with an open vocabulary.",
   },
+  {
+    key: "thinkloc",
+    title: "ThinkLoc: Making Localization Thinkable through Grounding Actions",
+    authors: "Xiangxuan Ren, Pin Tang, Guoqing Wang, Liping Hou, Haifeng Tu, Guodongfang Zhao, Chao Ma",
+    venue: "arXiv 2026",
+    method: "ThinkLoc",
+    paper: "https://arxiv.org/abs/2612.09678",
+    project: "https://thinkloc.github.io/",
+    world: 2,
+    name: "Nibble",
+    species: "The cloud pony",
+    quote: "Isle found me a cloud. I’m saving the silver lining for last.",
+    voice: "I follow the edge of a cloud, one little bite at a time.",
+    action: "Nibble a cloud",
+    gift: "a silver lining",
+    result: "Nibble leaves a silver lining over the garden.",
+    question: "Does the whole flower fit?",
+    reading: "The first box misses the top petals. Lift the top edge, then bring the right edge in.",
+    successor: "litefusion",
+    job: "Cloud grazer",
+    detail: "I’m ThinkLoc. I reason about what to frame, which edges to move and when to stop. I only need to encode the image once.",
+  },
 ];
 const byKey = Object.fromEntries(people.map((person) => [person.key, person]));
 const art = {
+  thinkloc: "art/nibble.svg",
   "wide-atlas":"art/skycommons-atelier.webp",
   "tall-atlas":"art/skycommons-tall-atelier.webp",
   "porch-finish":"art/porch-finish.webp", "whale-paint":"art/isle-hull.webp",

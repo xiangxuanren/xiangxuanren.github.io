@@ -9,21 +9,40 @@
     <meta name="theme-color" content="#fbfaf7" />
     <title>The Republic of Elsewhere · Xiangxuan Ren</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="./src/world.css?v=d3a5d9ea24" />
+    <link rel="preload" as="image" href="./art/sky-whale.webp">
+    <link rel="stylesheet" href="./src/passage.css?v=4e167b0d34">
+    <link rel="preload" as="image" crossorigin href="./art/isle-hull.webp">
+    <link rel="preload" as="image" crossorigin href="./art/porch-finish.webp">
+    <link rel="stylesheet" href="./src/world.css?v=c06ac463ea" />
   </head>
   <body>
+    <div id="passage" role="status">
+      <div class="sun"></div>
+      <div class="drift" aria-hidden="true">
+        <i class="bank far"></i><i class="bank mid"></i>
+        <i class="bank near"></i><i class="bank low"></i>
+      </div>
+      <div class="voyage">
+        <div class="swimmer" aria-hidden="true">
+          <img src="./art/sky-whale.webp" fetchpriority="high" alt="">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="destination">Elsewhere</div>
+        <div class="invitation">A little cloud pony is moving in.</div>
+      </div>
+    </div>
+    <noscript><style>#passage{display:none}</style>Enable JavaScript to visit Elsewhere.</noscript>
     <button type="button" id="register-toggle" aria-expanded="false" aria-controls="register">Town register</button>
     <aside id="register" aria-label="Town register">
       <a class="brand" href="https://xiangxuanren.github.io/">Xiangxuan Ren</a>
       <h1>The Republic of <i>Elsewhere</i></h1>
       <div class="ruled">
         <h2>Town register</h2>
-        <span>17</span>
+        <span id="resident-count">18</span>
       </div>
       <div id="entries"></div>
       <div class="welcome">
-        <time datetime="2026-11-30">30 Nov</time
-        ><span>Welcome, Porch. Even the spare room walks.</span>
+        <button id="greet-pony">Welcome, Nibble! The clouds are yours.</button>
       </div>
       <button id="dreamBtn">The common garden</button>
     </aside>
@@ -38,7 +57,7 @@
           <canvas width="120" height="80" aria-hidden="true"></canvas><span>Sky ferry</span>
         </button>
         <button id="river-seat" aria-pressed="false"><span>Sit awhile</span></button>
-        <header class="festival-banner"><span>Welcome to Elsewhere</span></header>
+        <header class="festival-banner"><span>Welcome, Nibble!</span></header>
         <div id="addresses">
           <button id="addressBtn" aria-haspopup="dialog">
             Make a wish
@@ -147,32 +166,32 @@
       </div>
     </dialog>
     <div id="live" role="status" class="sr"></div>
-    <script src="./src/residents.js?v=ce075b8f74"></script>
-    <script src="./src/sketchbook.js?v=e507642dc2"></script>
-    <script src="./src/puppets.js?v=51508bbfd8"></script>
-    <script src="./src/stage.js?v=dee1898b39"></script>
-    <script src="./src/paper-stage.js?v=7a315e8985"></script>
-    <script src="./src/air-and-water.js?v=4330bc39a5"></script>
-    <script src="./src/wish-scenes.js?v=340bc09132"></script>
-    <script src="./src/moving-day.js?v=2d60bf6b5a"></script>
-    <script src="./src/music.js?v=a14a92d549"></script>
-    <script src="./src/arrival-sky.js?v=090913b659"></script>
-    <script src="./src/sky-ferry.js?v=2ace96fae4"></script>
-    <script src="./src/riverbank.js?v=a882875f02"></script>
-    <script src="./vendor/three.min.js?v=170c6789f4"></script>
-    <script src="./src/porch-sculpture.js?v=134e00a2c9"></script>
-    <script src="./src/resident-workshop.js?v=a66af40cbe"></script>
-    <script src="./src/solid-residents.js?v=f25fce9281"></script>
-    <script src="./src/solid-props.js?v=417e8a1b5b"></script>
-    <script src="./src/panorama-land.js?v=88b60a3f3e"></script>
-    <script src="./src/island-gardens.js?v=1f83f859bc"></script>
-    <script src="./src/panorama-air.js?v=487212c66b"></script>
-    <script src="./src/town-craft.js?v=d492661f54"></script>
-    <script src="./src/portrait-work.js?v=b8dda35aaf"></script>
-    <script src="./src/island-craft.js?v=cbad066d20"></script>
-    <script src="./src/island-shore.js?v=b679bd3340"></script>
-    <script src="./src/island-village.js?v=4d415a0705"></script>
-    <script src="./src/solid-world.js?v=75e06528e2"></script>
-    <script src="./src/ui.js?v=0e19f373a8"></script>
+    <script defer src="./src/residents.js?v=6b4a68d50b"></script>
+    <script defer src="./src/sketchbook.js?v=87e64b8419"></script>
+    <script defer src="./src/puppets.js?v=be7cb2c01a"></script>
+    <script defer src="./src/stage.js?v=0cba67cb0d"></script>
+    <script defer src="./src/paper-stage.js?v=7a315e8985"></script>
+    <script defer src="./src/air-and-water.js?v=a3dbf65028"></script>
+    <script defer src="./src/wish-scenes.js?v=340bc09132"></script>
+    <script defer src="./src/moving-day.js?v=2d60bf6b5a"></script>
+    <script defer src="./src/music.js?v=a14a92d549"></script>
+    <script defer src="./src/arrival-sky.js?v=090913b659"></script>
+    <script defer src="./src/sky-ferry.js?v=2ace96fae4"></script>
+    <script defer src="./src/riverbank.js?v=a882875f02"></script>
+    <script defer src="./vendor/three.min.js?v=170c6789f4"></script>
+    <script defer src="./src/porch-sculpture.js?v=134e00a2c9"></script>
+    <script defer src="./src/resident-workshop.js?v=88c75fe638"></script>
+    <script defer src="./src/solid-residents.js?v=f25fce9281"></script>
+    <script defer src="./src/solid-props.js?v=417e8a1b5b"></script>
+    <script defer src="./src/panorama-land.js?v=88b60a3f3e"></script>
+    <script defer src="./src/island-gardens.js?v=1f83f859bc"></script>
+    <script defer src="./src/panorama-air.js?v=487212c66b"></script>
+    <script defer src="./src/town-craft.js?v=d492661f54"></script>
+    <script defer src="./src/portrait-work.js?v=dc47179eff"></script>
+    <script defer src="./src/island-craft.js?v=cbad066d20"></script>
+    <script defer src="./src/island-shore.js?v=b679bd3340"></script>
+    <script defer src="./src/island-village.js?v=5408b5b45e"></script>
+    <script defer src="./src/solid-world.js?v=6ffd9714c3"></script>
+    <script defer src="./src/ui.js?v=3261cffa5d"></script>
   </body>
 </html>
